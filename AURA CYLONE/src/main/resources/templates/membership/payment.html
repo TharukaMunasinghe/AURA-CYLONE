@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Payment — Aura Ceylon Premium</title>
+    <link rel="stylesheet" th:href="@{/css/membership.css}"/>
+</head>
+<body>
+
+<nav class="topbar">
+    <div class="brand">🌿 Aura Ceylon</div>
+    <div class="topbar-right">
+        <a class="nav-link" th:href="@{/membership}">← Back to Plans</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="payment-wrapper">
+
+        <!-- ORDER SUMMARY -->
+        <div class="order-summary">
+            <div class="summary-title">Order Summary</div>
+            <div class="summary-plan">
+                <span>👑</span>
+                <div>
+                    <div class="summary-plan-name" th:text="'Aura Ceylon Premium — ' + ${plan}">Plan</div>
+                    <div class="summary-plan-desc" th:text="${plan == 'ANNUAL'} ? 'Billed annually · Save LKR 4,989' : 'Billed monthly'">desc</div>
+                </div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span th:text="'LKR ' + ${#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')}">LKR 0</span>
+            </div>
+            <div class="summary-row">
+                <span>Tax (0%)</span>
+                <span>LKR 0.00</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span th:text="'LKR ' + ${#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')}">LKR 0</span>
+            </div>
+            <div class="secure-badge">🔒 Secure payment simulation</div>
+        </div>
+
+        <!-- PAYMENT FORM -->
+        <div class="payment-form-panel">
+            <div class="payment-title">Payment Details</div>
+
+            <!-- ERROR -->
+            <div class="error-banner" th:if="${error != null}" th:text="${error}">Error</div>
+
+            <form th:action="@{/membership/activate}" method="post" id="paymentForm">
+                <input type="hidden" name="plan" th:value="${plan}">
+
+                <div class="field">
+                    <label>Cardholder Name</label>
+                    <input type="text" name="cardholderName"
+                           th:value="${user.fullName}"
+                           placeholder="Name on card" required>
+                </div>
+
+                <div class="field">
+                    <label>Card Number</label>
+                    <input type="text" name="cardNumber" id="cardNumber"
+                           placeholder="1234 5678 9012 3456"
+                           maxlength="19" required>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label>Expiry Date</label>
+                        <input type="text" name="expiry" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                    <div class="field">
+                        <label>CVV</label>
+                        <input type="text" name="cvv" placeholder="123" maxlength="3" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pay" id="payBtn">
+                    🔒 Pay <span th:text="'LKR ' + ${#numbers.formatDecimal(price, 1, 'COMMA', 2, 'POINT')}">LKR 0</span>
+                </button>
+
+                <div class="card-icons">💳 Visa &nbsp; 💳 Mastercard &nbsp; 💳 Amex</div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/membership-payment.js}"></script>
+</body>
+</html>

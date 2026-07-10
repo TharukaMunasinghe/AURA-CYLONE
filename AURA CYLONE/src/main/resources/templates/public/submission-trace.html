@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title th:text="'Submission Trace — ' + ${submission.spiceName} + ' — Aura Ceylon'">Submission Trace — Aura Ceylon</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        .topbar{background:var(--surface);border-bottom:1px solid var(--border2);position:sticky;top:0;z-index:50;
+            display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 1.75rem;min-height:70px;}
+        .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;}
+        .brand .leaf{font-size:1.296rem}
+        .brand .name{font-family:var(--font-display);font-size:1.352rem;font-weight:700;color:var(--gold);}
+        .nav{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+        .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .82rem;border-radius:6px;border:1px solid #2a2a2a;
+            background:transparent;color:#fff;font-size:0.952rem;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap;}
+        .pill:hover{border-color:#4a4a4a;color:var(--gold2);}
+        .wrap{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem;}
+        .head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+        h1{font-family:var(--font-display);font-size:2.34rem;color:var(--gold2);line-height:1.1;}
+        .sub{color:var(--text2);font-size:1.098rem;margin-top:.25rem;max-width:720px;line-height:1.6;}
+        .code{font-family:'DM Mono',monospace;font-size:1rem;color:var(--gold);background:var(--surface2);border:1px solid var(--border2);
+            padding:.45rem .75rem;border-radius:10px;}
+        .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;align-items:start;margin-top:1.25rem;}
+        .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+        .ph{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+        .pt{font-size:1rem;font-weight:600;color:var(--text2);}
+        .pb{padding:1.25rem;}
+        .kv{display:grid;grid-template-columns:170px 1fr;gap:.6rem 1rem;font-size:1.049rem;align-items:start;}
+        .k{color:var(--muted);}
+        .v{color:var(--text2);line-height:1.55;}
+        .v strong{color:var(--text);}
+        .badge{display:inline-flex;align-items:center;padding:.2rem .65rem;border-radius:20px;font-size:0.854rem;font-weight:700;border:1px solid transparent;}
+        .b-pending{background:var(--gold-dim);color:var(--gold2);border-color:#c9a84c30;}
+        .b-rejected{background:#e0555515;color:#e8a0a0;border-color:#e0555530;}
+        .qrbox{display:flex;flex-direction:column;align-items:center;gap:.6rem;}
+        .qrbox img{width:220px;height:220px;background:#fff;padding:6px;border-radius:12px;border:1px solid var(--border2);}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.7rem 1.05rem;border-radius:10px;
+            border:1px solid var(--border2);background:transparent;color:var(--text2);text-decoration:none;font-size:1rem;font-weight:600;cursor:pointer;}
+        .btn.primary{background:linear-gradient(135deg,var(--teal),var(--teal2));border-color:var(--teal2);color:var(--gold2);}
+        .btn:hover{color:var(--gold2);border-color:#c9a84c40;}
+        .muted{color:var(--muted);font-size:0.952rem;line-height:1.6;}
+        @media (max-width: 920px){.grid{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+
+<nav class="topbar">
+    <a class="brand" th:href="@{/}">
+        <span class="leaf" aria-hidden="true">🌿</span>
+        <span class="name">Aura Ceylon</span>
+    </a>
+    <div class="nav">
+        <a class="pill" th:href="@{/trace}">📷 QR Scanner</a>
+        <a class="pill" th:href="@{/shop}">🛍️ Shop</a>
+    </div>
+</nav>
+
+<div class="wrap">
+    <div class="head">
+        <div>
+            <h1 th:text="${submission.spiceName}">Spice</h1>
+            <div class="sub">
+                This is a farmer product submission QR. It shows the farmer + product details as submitted to Aura Ceylon.
+                If a batch is approved later, the packaging will carry a batch trace code too.
+            </div>
+            <p th:if="${submission.farmer != null}" class="muted" style="margin-top:.75rem;">
+                Listing: <strong th:text="${submission.spiceName}">Spice</strong>
+                <span th:if="${submission.region != null and !submission.region.isBlank()}"> · <span th:text="${submission.region}">Region</span></span>
+                · Farmer: <strong th:text="${submission.farmer.fullName}">Name</strong>
+            </p>
+        </div>
+        <div class="code" th:text="${submission.traceCode}">SUB-2026-000001</div>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <div class="ph">
+                <div class="pt">📦 Product details</div>
+                <span th:if="${submission.status.name() == 'PENDING'}" class="badge b-pending">⏳ Pending review</span>
+                <span th:if="${submission.status.name() == 'REJECTED'}" class="badge b-rejected">✗ Rejected</span>
+                <span th:if="${submission.status.name() == 'APPROVED'}" class="badge" style="background:#4caf8215;color:var(--green);border:1px solid #4caf8230;">✓ Approved</span>
+            </div>
+            <div class="pb">
+                <div class="kv">
+                    <div class="k">Category</div>
+                    <div class="v" th:text="${submission.category}">Whole Spices</div>
+
+                    <div class="k">Region</div>
+                    <div class="v" th:text="${submission.region}">Matale</div>
+
+                    <div class="k">Quantity</div>
+                    <div class="v"><strong th:text="${submission.quantityKg}">0</strong> kg</div>
+
+                    <div class="k">Price/kg</div>
+                    <div class="v">LKR <strong th:text="${submission.pricePerKg}">0</strong></div>
+
+                    <div class="k">Harvest date</div>
+                    <div class="v" th:text="${submission.harvestDate != null ? submission.harvestDate : '—'}">—</div>
+
+                    <div class="k">Best before</div>
+                    <div class="v" th:text="${submission.expiryDate != null ? submission.expiryDate : '—'}">—</div>
+
+                    <div class="k">Description</div>
+                    <div class="v" th:text="${submission.description}">—</div>
+
+                    <div class="k">Unique benefits</div>
+                    <div class="v" th:text="${submission.uniqueBenefits != null && !submission.uniqueBenefits.isBlank() ? submission.uniqueBenefits : '—'}">—</div>
+
+                    <div class="k">Document</div>
+                    <div class="v">
+                        <a th:if="${submission.harvestDocUrl != null}"
+                           th:href="${submission.harvestDocUrl}" target="_blank"
+                           style="color:#4cb8a8; text-decoration:none;">
+                            📄 <span th:text="${submission.harvestDocName != null ? submission.harvestDocName : 'View document'}">View</span>
+                        </a>
+                        <span th:unless="${submission.harvestDocUrl != null}">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="ph">
+                <div class="pt">🌾 Farmer details</div>
+            </div>
+            <div class="pb">
+                <div class="kv">
+                    <div class="k">Name</div>
+                    <div class="v" th:text="${submission.farmer.fullName}">Farmer</div>
+
+                    <div class="k">Farmer code</div>
+                    <div class="v" th:text="${submission.farmer.farmerCode != null ? submission.farmer.farmerCode : '—'}">—</div>
+
+                    <div class="k">Verified</div>
+                    <div class="v" th:text="${submission.farmer.isVerified ? 'Yes' : 'No'}">No</div>
+
+                    <div class="k">Farm name</div>
+                    <div class="v" th:text="${farmerProfile != null && farmerProfile.farmName != null ? farmerProfile.farmName : '—'}">—</div>
+
+                    <div class="k">Phone</div>
+                    <div class="v" th:text="${farmerProfile != null && farmerProfile.phone != null ? farmerProfile.phone : '—'}">—</div>
+
+                    <div class="k">Profile</div>
+                    <div class="v">
+                        <a th:if="${submission.farmer.farmerCode != null}"
+                           th:href="@{/farmer/public/{code}(code=${submission.farmer.farmerCode})}"
+                           target="_blank"
+                           style="color:#e8c96a; text-decoration:none;">
+                            View public profile →
+                        </a>
+                        <span th:unless="${submission.farmer.farmerCode != null}">—</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:1.1rem; display:flex; flex-direction:column; gap:.6rem;">
+                    <div class="qrbox" th:if="${submission.qrCodePath != null}">
+                        <img th:src="${submission.qrCodePath}" alt="Submission QR code">
+                        <a class="btn" th:href="@{/qr/product-submission/{id}(id=${submission.id})}">⬇ Download QR</a>
+                    </div>
+                    <div class="muted">
+                        Scan result: this page is generated by Aura Ceylon from the submission trace code.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+

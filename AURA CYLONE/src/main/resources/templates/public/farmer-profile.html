@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title th:text="${farmer.fullName} + ' — Aura Ceylon Verified Farmer'">Farmer Profile</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; }
+
+        /* NAV */
+        nav { background:rgba(6,9,10,.95); backdrop-filter:blur(16px); border-bottom:1px solid var(--border2); display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:64px; }
+        .nav-brand { font-family:var(--font-display); font-size:1.296rem; font-weight:700; color:var(--gold2); text-decoration:none; }
+        .nav-tag { font-size:0.878rem; color:var(--muted); background:var(--surface2); border:1px solid var(--border2); padding:.25rem .7rem; border-radius:20px; }
+        .nav-right { display:flex; align-items:center; gap:.6rem; }
+        .nav-btn { font-size:0.915rem; color:var(--muted); background:var(--surface2); border:1px solid var(--border2); padding:.4rem .9rem; border-radius:20px; text-decoration:none; font-family:var(--font-sans); cursor:pointer; transition:all .2s; }
+        .nav-btn:hover { color:var(--gold2); border-color:var(--gold2); background:var(--surface3,#152026); }
+
+        /* HERO */
+        .hero { position:relative; background:linear-gradient(160deg, #0d1a18 0%, #06090a 60%); border-bottom:1px solid var(--border); padding:3rem 2.5rem 2.5rem; overflow:hidden; }
+        .hero::before { content:''; position:absolute; top:-60px; right:-60px; width:400px; height:400px; background:radial-gradient(circle, #1a4a4420 0%, transparent 70%); pointer-events:none; }
+        .hero-inner { max-width:960px; margin:0 auto; display:flex; align-items:flex-start; gap:2rem; }
+
+        .farmer-avatar { width:100px; height:100px; border-radius:50%; background:linear-gradient(135deg, var(--teal), var(--teal2)); border:3px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:2.912rem; flex-shrink:0; overflow:hidden; }
+        .farmer-avatar img { width:100%; height:100%; object-fit:cover; }
+
+        .hero-info { flex:1; }
+        .hero-top { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.5rem; }
+        .farmer-name { font-family:var(--font-display); font-size:2.08rem; font-weight:700; color:var(--text); }
+        .verified-badge { display:inline-flex; align-items:center; gap:.3rem; background:var(--green-dim); border:1px solid #4caf8240; color:var(--green); border-radius:20px; padding:.25rem .75rem; font-size:0.878rem; font-weight:600; }
+        .unverified-badge { display:inline-flex; align-items:center; gap:.3rem; background:var(--gold-dim); border:1px solid #c9a84c30; color:var(--gold); border-radius:20px; padding:.25rem .75rem; font-size:0.878rem; font-weight:600; }
+        .farmer-code { font-family:'DM Mono',monospace; font-size:0.915rem; color:var(--muted); }
+
+        .hero-meta { display:flex; gap:1.5rem; flex-wrap:wrap; margin:.75rem 0 1rem; }
+        .meta-item { display:flex; align-items:center; gap:.4rem; font-size:1rem; color:var(--text2); }
+
+        .hero-stats { display:flex; gap:1rem; flex-wrap:wrap; }
+        .stat-pill { background:var(--surface2); border:1px solid var(--border2); border-radius:10px; padding:.5rem 1rem; text-align:center; }
+        .stat-num { font-family:'DM Mono',monospace; font-size:1.188rem; font-weight:600; color:var(--gold2); }
+        .stat-label { font-size:0.83rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+
+        /* QR section */
+        .qr-block { background:var(--surface2); border:1px solid var(--border2); border-radius:14px; padding:1.25rem; text-align:center; flex-shrink:0; width:160px; }
+        .qr-block img { width:120px; height:120px; border-radius:8px; background:white; padding:4px; }
+        .qr-label { font-size:0.83rem; color:var(--muted); margin-top:.5rem; line-height:1.4; }
+
+        /* MAIN CONTENT */
+        .main { max-width:960px; margin:0 auto; padding:2.5rem; display:grid; grid-template-columns:1fr 280px; gap:2rem; }
+
+        /* Products */
+        .section-title { font-family:var(--font-display); font-size:1.456rem; font-weight:700; color:var(--gold2); margin-bottom:1.25rem; display:flex; align-items:center; gap:.6rem; }
+        .section-title span { font-size:0.915rem; font-family:var(--font-sans); background:var(--gold-dim); color:var(--gold); border-radius:20px; padding:.2rem .65rem; }
+
+        .product-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.25rem 1.5rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; transition:border-color .2s; }
+        .product-card:hover { border-color:var(--border2); }
+        .product-left { flex:1; }
+        .product-name { font-weight:600; font-size:1.159rem; color:var(--text); margin-bottom:.3rem; }
+        .product-meta { display:flex; gap:1rem; flex-wrap:wrap; }
+        .product-tag { font-size:0.891rem; color:var(--text2); display:flex; align-items:center; gap:.25rem; }
+        .product-right { text-align:right; }
+        .product-price { font-family:'DM Mono',monospace; font-size:1.08rem; color:var(--gold2); }
+        .product-per { font-size:0.878rem; color:var(--muted); }
+        .product-qty { font-size:0.915rem; color:var(--teal-light); margin-top:.2rem; }
+        .buy-btn { display:inline-flex; align-items:center; gap:.35rem; margin-top:.5rem; padding:.35rem .85rem; border-radius:7px; background:linear-gradient(135deg,var(--teal),var(--teal2)); border:1px solid var(--teal2); color:var(--gold2); font-family:var(--font-sans); font-size:0.915rem; font-weight:500; text-decoration:none; transition:all .2s; }
+        .buy-btn:hover { background:linear-gradient(135deg,var(--teal2),var(--teal3)); }
+
+        .empty-products { text-align:center; padding:3rem; background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+        .empty-products p { color:var(--muted); font-size:1.037rem; }
+
+        /* Sidebar */
+        .sidebar-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.5rem; margin-bottom:1.25rem; }
+        .sidebar-card-title { font-size:0.915rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:1rem; }
+        .cert-item { display:flex; align-items:center; gap:.6rem; padding:.5rem 0; border-bottom:1px solid var(--border); font-size:1rem; color:var(--text2); }
+        .cert-item:last-child { border-bottom:none; }
+        .cert-icon { color:var(--green); font-size:1.098rem; }
+        .bio-text { font-size:1.037rem; color:var(--text2); line-height:1.7; }
+
+        .trust-row { display:flex; justify-content:space-between; align-items:center; padding:.5rem 0; border-bottom:1px solid var(--border); font-size:1rem; }
+        .trust-row:last-child { border-bottom:none; }
+        .trust-label { color:var(--muted); }
+        .trust-val { color:var(--text); font-weight:500; }
+        .trust-val.green { color:var(--green); }
+
+        /* Footer */
+        footer { border-top:1px solid var(--border); padding:2rem 2.5rem; text-align:center; font-size:0.952rem; color:var(--muted); }
+        footer a { color:var(--gold); text-decoration:none; }
+
+        @media(max-width:720px) {
+            .hero-inner { flex-direction:column; }
+            .qr-block { width:100%; }
+            .main { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="nav-brand">🌿 Aura Ceylon</a>
+    <div class="nav-right">
+        <span class="nav-tag">Farmer Public Profile</span>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="nav-btn">Login</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="nav-btn">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-inner">
+        <!-- Avatar -->
+        <div class="farmer-avatar">
+            <img th:if="${profile != null and profile.profileImageUrl != null}"
+                 th:src="${profile.profileImageUrl}" th:alt="${farmer.fullName}"/>
+            <span th:unless="${profile != null and profile.profileImageUrl != null}"
+                  th:text="${#strings.substring(farmer.fullName, 0, 1)}">F</span>
+        </div>
+
+        <!-- Info -->
+        <div class="hero-info">
+            <div class="hero-top">
+                <span class="farmer-name" th:text="${farmer.fullName}">Farmer Name</span>
+                <span th:if="${isVerified}" class="verified-badge">✓ Verified Farmer</span>
+                <span th:unless="${isVerified}" class="unverified-badge">⏳ Pending Verification</span>
+            </div>
+            <div class="farmer-code" th:text="'Farmer ID: ' + ${farmer.farmerCode}">FAR-2026-001</div>
+
+            <div class="hero-meta">
+                <span class="meta-item" th:if="${profile != null}">
+                    📍 <span th:text="${profile.region}">Region</span>
+                </span>
+                <span class="meta-item" th:if="${profile != null and profile.farmName != null}">
+                    🌾 <span th:text="${profile.farmName}">Farm Name</span>
+                </span>
+                <span class="meta-item" th:if="${profile != null and profile.farmingSince != null}">
+                    📅 Farming since <span th:text="${profile.farmingSince}">2010</span>
+                </span>
+                <span class="meta-item" th:if="${profile != null and profile.specialitySpices != null}">
+                    🌶 <span th:text="${profile.specialitySpices}">Cinnamon, Pepper</span>
+                </span>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-pill">
+                    <div class="stat-num" th:text="${productCount}">0</div>
+                    <div class="stat-label">Active Products</div>
+                </div>
+                <div class="stat-pill" th:if="${profile != null and profile.farmSizeAcres != null}">
+                    <div class="stat-num" th:text="${profile.farmSizeAcres}">—</div>
+                    <div class="stat-label">Acres</div>
+                </div>
+                <div class="stat-pill">
+                    <div class="stat-num" th:text="${farmer.createdAt != null ? #temporals.format(farmer.createdAt, 'yyyy') : '—'}">2026</div>
+                    <div class="stat-label">Member Since</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR Code -->
+        <div class="qr-block" th:if="${farmer.qrCodePath != null}">
+            <img th:src="${farmer.qrCodePath}" alt="Farmer QR Code"/>
+            <div class="qr-label">Scan to visit this profile</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+    <div>
+        <!-- Active Products -->
+        <div class="section-title">
+            Available Products
+            <span th:text="${productCount} + ' listed'">0 listed</span>
+        </div>
+
+        <div th:if="${products.isEmpty()}" class="empty-products">
+            <p>This farmer has no active product listings at the moment.</p>
+        </div>
+
+        <div th:each="product : ${products}" class="product-card">
+            <div class="product-left">
+                <div class="product-name" th:text="${product.spiceName}">Spice Name</div>
+                <div class="product-meta">
+                    <span class="product-tag">📦 <span th:text="${product.quantityKg} + ' kg available'">0 kg</span></span>
+                    <span class="product-tag">🏷 <span th:text="${product.category}">Category</span></span>
+                    <span class="product-tag" th:if="${product.harvestDate != null}">
+                        🌾 Harvested <span th:text="${#temporals.format(product.harvestDate, 'MMM yyyy')}">Jan 2026</span>
+                    </span>
+                </div>
+                <div class="product-meta" style="margin-top:.4rem" th:if="${product.description != null}">
+                    <span class="product-tag" th:text="${#strings.abbreviate(product.description, 80)}"></span>
+                </div>
+            </div>
+            <div class="product-right">
+                <div class="product-price">Rs. <span th:text="${#numbers.formatDecimal(product.pricePerKg, 1, 2)}">0.00</span></div>
+                <div class="product-per">per kg</div>
+                <div class="product-qty">✓ In Stock</div>
+                <a th:href="@{/shop/product/{name}(name=${product.spiceName})}" class="buy-btn">View in Shop →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+        <!-- Bio -->
+        <div class="sidebar-card" th:if="${profile != null and profile.bio != null}">
+            <div class="sidebar-card-title">About This Farmer</div>
+            <p class="bio-text" th:text="${profile.bio}"></p>
+        </div>
+
+        <!-- Certifications -->
+        <div class="sidebar-card" th:if="${profile != null}">
+            <div class="sidebar-card-title">Certifications & Documents</div>
+            <div th:if="${profile.certificationNames != null and !profile.certificationNames.isEmpty()}">
+                <div th:each="cert : ${profile.certificationNames}" class="cert-item">
+                    <span class="cert-icon">✓</span>
+                    <span th:text="${cert}">Certification Name</span>
+                </div>
+            </div>
+            <div th:if="${profile.certificationUrl != null}" class="cert-item">
+                <span class="cert-icon">✓</span>
+                <a th:href="${profile.certificationUrl}" target="_blank" style="color:var(--teal-light); font-size:1rem;">View Certificate →</a>
+            </div>
+            <div th:if="${(profile.certificationNames == null or profile.certificationNames.isEmpty()) and profile.certificationUrl == null}">
+                <p style="font-size:0.976rem; color:var(--muted);">No certifications uploaded yet.</p>
+            </div>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="sidebar-card">
+            <div class="sidebar-card-title">Trust Indicators</div>
+            <div class="trust-row">
+                <span class="trust-label">Platform Member</span>
+                <span class="trust-val green">✓ Active</span>
+            </div>
+            <div class="trust-row">
+                <span class="trust-label">Identity Verified</span>
+                <span class="trust-val green" th:if="${isVerified}">✓ Verified</span>
+                <span class="trust-val" th:unless="${isVerified}" style="color:var(--gold)">⏳ Pending</span>
+            </div>
+            <div class="trust-row">
+                <span class="trust-label">Profile Reviewed</span>
+                <span class="trust-val green" th:if="${profile != null and profile.isApproved}">✓ Approved</span>
+                <span class="trust-val" th:unless="${profile != null and profile.isApproved}" style="color:var(--muted)">—</span>
+            </div>
+            <div class="trust-row">
+                <span class="trust-label">Farmer ID</span>
+                <span class="trust-val" style="font-family:'DM Mono',monospace; font-size:0.952rem;" th:text="${farmer.farmerCode}">FAR-2026-001</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>🌿 <a href="/">Aura Ceylon</a> — Sri Lanka's Authentic Traceable Spice Marketplace &nbsp;|&nbsp; This profile is publicly accessible via QR scan</p>
+</footer>
+
+</body>
+</html>

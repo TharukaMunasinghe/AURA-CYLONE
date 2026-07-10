@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Batch Not Found — Aura Ceylon</title>
+    <style>
+        *{box-sizing:border-box; margin:0; padding:0;}
+        body{background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; display:flex; flex-direction:column;}
+        .topbar{padding:1.25rem 2rem; border-bottom:1px solid var(--border); background:var(--surface);}
+        .brand{font-family:var(--font-display); font-size:1.352rem; font-weight:700; color:var(--gold2); text-decoration:none;}
+        .main{flex:1; display:flex; align-items:center; justify-content:center; padding:2rem;}
+        .card{
+            max-width:520px; width:100%; background:var(--surface);
+            border:1px solid var(--border); border-radius:18px; padding:3rem 2rem;
+            text-align:center;
+        }
+        .icon{font-size:3.64rem; margin-bottom:1rem;}
+        h1{font-family:var(--font-display); font-size:2.08rem; font-weight:700; margin-bottom:.5rem;}
+        .sub{color:var(--text2); font-size:1.098rem; line-height:1.6; margin-bottom:1.5rem;}
+        .searched{
+            display:inline-block; background:#20110f; border:1px solid #e0555544;
+            color:#e05555; padding:.45rem 1rem; border-radius:8px;
+            font-family:'DM Mono',monospace; font-size:0.976rem; margin-bottom:1.75rem;
+        }
+        .actions{display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; margin-top:.5rem;}
+        .btn{
+            padding:.7rem 1.4rem; border-radius:10px; font-size:1rem;
+            font-weight:600; text-decoration:none; transition:all .2s;
+            font-family:var(--font-sans);
+        }
+        .btn-primary{background:var(--gold); color:#000; border:1px solid var(--gold);}
+        .btn-primary:hover{background:var(--gold2);}
+        .btn-outline{background:transparent; color:var(--text2); border:1px solid var(--border);}
+        .btn-outline:hover{border-color:var(--gold2); color:var(--gold2);}
+    </style>
+</head>
+<body>
+<nav class="topbar">
+    <a th:href="@{/}" class="brand">🌿 Aura Ceylon</a>
+</nav>
+<main class="main">
+    <div class="card">
+        <div class="icon">❌</div>
+        <h1>Batch Not Found</h1>
+        <p class="sub">We couldn't find any Aura Ceylon batch matching this code.
+           Double-check the code on your product packet or try scanning the QR again.</p>
+
+        <div th:if="${searchedCode != null}" class="searched">
+            Searched: <strong th:text="${searchedCode}">BATCH-XXXX</strong>
+        </div>
+
+        <div th:if="${hint != null}"
+             style="margin:-.75rem 0 1.5rem; color:var(--text2); font-size:1.049rem; line-height:1.6;">
+            <strong style="color:var(--gold2);">Tip:</strong>
+            <span th:text="${hint}">Please enter a valid batch code like BATCH-2026-022.</span>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/trace}" class="btn btn-primary">📷 Try Scanner Again</a>
+            <a th:href="@{/shop}" class="btn btn-outline">← Back to Shop</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

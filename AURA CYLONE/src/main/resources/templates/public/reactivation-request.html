@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Request Account Reactivation | Aura Ceylon</title>
+    <link rel="icon" type="image/jpeg" th:href="@{/images/Aura_ceylon_logo.jpg}">
+    <style>
+        body{margin:0;min-height:100vh;background:#06110f;color:#e8edeb;font-family:var(--font-sans);display:flex;align-items:center;justify-content:center;padding:24px}
+        .card{width:min(980px,95vw);display:grid;grid-template-columns:1.1fr 1fr;gap:24px;background:linear-gradient(135deg,#071615,#0b1b18);border:1px solid #1f3040;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+        .left{padding:34px;background:radial-gradient(1200px 600px at 10% 20%, rgba(18,94,64,.35), transparent 55%),linear-gradient(180deg,#06110f,#071615)}
+        .brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+        .brand img{width:56px;height:56px;border-radius:14px;object-fit:cover;border:1px solid rgba(232,201,106,.35)}
+        .brand h1{margin:0;font-family:var(--font-display);color:#e8c96a;font-size:2.184rem;letter-spacing:.5px}
+        .tag{color:#96b7ae;font-size:1.098rem;line-height:1.5}
+        .bullets{margin-top:22px;display:grid;gap:12px}
+        .b{display:flex;gap:10px;align-items:flex-start;color:#a8bdb8;font-size:1.049rem}
+        .dot{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#0c1e1b;border:1px solid #1f3040;color:#66c08b;flex:0 0 auto}
+
+        .right{padding:34px;display:flex;flex-direction:column;justify-content:center}
+        .title{font-family:var(--font-display);color:#e8c96a;font-size:1.716rem;margin:0}
+        .sub{margin:6px 0 18px;color:#96b7ae;font-size:1.098rem}
+        .alert{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid transparent;font-size:1.037rem;line-height:1.45}
+        .alert-success{border-color:#28a74540;background:#28a74514;color:#a8f0c0}
+        .alert-error{border-color:#e74c3c60;background:#e74c3c15;color:#ffb7b0}
+        .field{margin-top:12px}
+        label{display:block;font-size:0.952rem;color:#a8bdb8;margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase}
+        input,textarea{width:100%;border-radius:14px;border:1px solid #1f3040;background:#071615;color:#e8edeb;padding:12px 14px;font-family:var(--font-sans);outline:none}
+        textarea{min-height:120px;resize:vertical}
+        .actions{display:flex;gap:10px;margin-top:16px}
+        .btn{flex:1;border-radius:14px;padding:12px 14px;border:1px solid #1f3040;background:transparent;color:#a8bdb8;cursor:pointer;font-weight:600}
+        .btn-primary{flex:1.6;border-color:#2f7d54;background:linear-gradient(180deg,#2f7d54,#276a48);color:#e8edeb}
+        .foot{margin-top:14px;color:#96b7ae;font-size:1.037rem}
+        .foot a{color:#e8c96a;text-decoration:none}
+        @media (max-width: 900px){.card{grid-template-columns:1fr}.left{display:none}}
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="left">
+        <div class="brand">
+            <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon">
+            <div>
+                <h1>Aura Ceylon</h1>
+                <div class="tag">Sri Lanka’s premium traceable spice marketplace — from harvest to doorstep.</div>
+            </div>
+        </div>
+        <div class="bullets">
+            <div class="b"><div class="dot">✓</div><div><strong>Fast review</strong><br><span class="tag">Admins are notified instantly when you submit a request.</span></div></div>
+            <div class="b"><div class="dot">🔒</div><div><strong>Secure</strong><br><span class="tag">We’ll verify your email and account details before reactivating.</span></div></div>
+            <div class="b"><div class="dot">📩</div><div><strong>Status updates</strong><br><span class="tag">Once reactivated, you’ll see a notification after you sign in.</span></div></div>
+        </div>
+    </div>
+
+    <div class="right">
+        <h2 class="title">Request account reactivation</h2>
+        <div class="sub">If your farmer account was deactivated, send your concern here. Admin can reactivate after review.</div>
+
+        <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <form method="post" th:action="@{/support/reactivation}">
+            <div class="field">
+                <label>Email address</label>
+                <input type="email" name="email" placeholder="you@example.com"
+                       th:value="${email != null ? email : (session.email != null ? session.email : '')}"
+                       required>
+            </div>
+            <div class="field">
+                <label>Your concern</label>
+                <textarea name="message" placeholder="Tell us why your account should be activated again…"
+                          th:text="${message != null ? message : ''}" required></textarea>
+            </div>
+            <div class="actions">
+                <a class="btn" th:href="@{/login}" style="text-align:center;display:inline-block;line-height:1.2;padding-top:13px;">Back</a>
+                <button class="btn btn-primary" type="submit">Submit request →</button>
+            </div>
+        </form>
+
+        <div class="foot">Need help? After reactivation, you can reach support from your dashboard notifications.</div>
+    </div>
+</div>
+</body>
+</html>
+

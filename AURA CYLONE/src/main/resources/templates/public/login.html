@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Sign In</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); font-family: var(--font-sans); min-height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .bg-scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+        .bg-gradient { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 15% 50%, #1a4a3022 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 85% 20%, #c9a84c12 0%, transparent 60%), radial-gradient(ellipse 50% 50% at 50% 100%, #1a4a3018 0%, transparent 50%); animation: bgShift 8s ease-in-out infinite alternate; }
+        @keyframes bgShift { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.7; transform: scale(1.05); } }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); }
+        .orb1 { width: 500px; height: 500px; background: radial-gradient(circle, #1a4a3030, transparent 70%); top: -100px; left: -100px; animation: orbFloat1 12s ease-in-out infinite; }
+        .orb2 { width: 400px; height: 400px; background: radial-gradient(circle, #c9a84c18, transparent 70%); bottom: -80px; right: -80px; animation: orbFloat2 10s ease-in-out infinite; }
+        .orb3 { width: 300px; height: 300px; background: radial-gradient(circle, #2d7a5020, transparent 70%); top: 40%; left: 50%; animation: orbFloat3 14s ease-in-out infinite; }
+        @keyframes orbFloat1 { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(60px,40px) scale(1.1); } 66% { transform: translate(-30px,60px) scale(0.95); } }
+        @keyframes orbFloat2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,-60px) scale(1.15); } }
+        @keyframes orbFloat3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-60%,-40%) scale(1.2); } }
+        .grid-lines { position: absolute; inset: 0; background-image: linear-gradient(rgba(201,168,76,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.025) 1px, transparent 1px); background-size: 60px 60px; animation: gridDrift 20s linear infinite; }
+        @keyframes gridDrift { 0% { transform: translate(0,0); } 100% { transform: translate(60px,60px); } }
+        .particles { position: absolute; inset: 0; pointer-events: none; }
+        .particle { position: absolute; border-radius: 50%; background: var(--gold); opacity: 0; animation: particleRise linear infinite; }
+        @keyframes particleRise { 0% { opacity: 0; transform: translateY(0) scale(0); } 10% { opacity: 0.7; transform: translateY(-20px) scale(1); } 90% { opacity: 0.2; transform: translateY(-140px) scale(0.4); } 100% { opacity: 0; transform: translateY(-160px) scale(0); } }
+
+        .page { position: relative; z-index: 10; width: 960px; display: flex; border-radius: 28px; overflow: hidden; border: 1px solid #2a3e3050; box-shadow: 0 0 0 1px #c9a84c10, 0 60px 120px rgba(0,0,0,0.8), inset 0 1px 0 #ffffff08; animation: pageReveal 0.8s cubic-bezier(0.16,1,0.3,1) both; }
+        @keyframes pageReveal { from { opacity: 0; transform: translateY(30px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .left { flex: 1; position: relative; overflow: hidden; padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(160deg, #0a1a0f 0%, #112218 40%, #0a1a0f 100%); }
+        .left-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 60% at 50% 0%, #2d7a5015 0%, transparent 60%), radial-gradient(ellipse 60% 100% at 100% 50%, #c9a84c0a 0%, transparent 60%); animation: leftBgPulse 6s ease-in-out infinite alternate; }
+        @keyframes leftBgPulse { from { opacity: 0.6; } to { opacity: 1; } }
+        .left-shine { position: absolute; top: -200px; left: -200px; width: 600px; height: 600px; background: conic-gradient(from 0deg, transparent 0deg, #c9a84c08 60deg, transparent 120deg); animation: shineSpin 20s linear infinite; }
+        @keyframes shineSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .left-content { position: relative; z-index: 2; }
+        .brand-wrap { animation: slideRight 0.7s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
+        @keyframes slideRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .brand-icon-wrap { position: relative; width: 64px; height: 64px; margin-bottom: 1.5rem; }
+        .brand-icon { width: 64px; height: 64px; background: linear-gradient(135deg, var(--green2), var(--green3)); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.872rem; border: 1px solid #c9a84c30; box-shadow: 0 8px 30px rgba(26,74,48,0.5), 0 0 0 1px #c9a84c15; position: relative; z-index: 1; animation: iconPulse 3s ease-in-out infinite; }
+        @keyframes iconPulse { 0%,100% { box-shadow: 0 8px 30px rgba(26,74,48,0.5), 0 0 0 1px #c9a84c15; } 50% { box-shadow: 0 8px 40px rgba(45,122,80,0.7), 0 0 0 1px #c9a84c35, 0 0 40px #c9a84c15; } }
+        .brand-ring { position: absolute; inset: -8px; border-radius: 24px; border: 1px solid #c9a84c20; animation: ringPulse 3s ease-in-out infinite; }
+        .brand-ring2 { position: absolute; inset: -16px; border-radius: 28px; border: 1px solid #c9a84c10; animation: ringPulse 3s ease-in-out 0.5s infinite; }
+        @keyframes ringPulse { 0%,100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
+        .brand-name { font-family: var(--font-display); font-size: 2.496rem; font-weight: 700; background: linear-gradient(135deg, var(--gold2), var(--gold3), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.04em; line-height: 1; margin-bottom: 0.5rem; background-size: 200% 200%; animation: goldShimmer 4s ease-in-out infinite; }
+        @keyframes goldShimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .brand-tagline { font-size: 1rem; color: #5a8a6a; line-height: 1.6; max-width: 240px; }
+        .left-divider { width: 60px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); margin: 2rem 0; animation: dividerGrow 1s ease 0.5s both; }
+        @keyframes dividerGrow { from { width: 0; opacity: 0; } to { width: 60px; opacity: 1; } }
+        .features { display: flex; flex-direction: column; gap: 0.85rem; }
+        .feature { display: flex; align-items: center; gap: 0.85rem; opacity: 0; animation: featureSlide 0.5s ease forwards; }
+        .feature:nth-child(1) { animation-delay: 0.4s; } .feature:nth-child(2) { animation-delay: 0.55s; } .feature:nth-child(3) { animation-delay: 0.7s; } .feature:nth-child(4) { animation-delay: 0.85s; }
+        @keyframes featureSlide { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+        .feature-icon { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #1a4a3030, #2d7a5020); border: 1px solid #2d7a5030; display: flex; align-items: center; justify-content: center; font-size: 1.098rem; flex-shrink: 0; transition: all 0.3s; }
+        .feature:hover .feature-icon { background: linear-gradient(135deg, #1a4a3060, #2d7a5040); border-color: #c9a84c40; transform: scale(1.1); }
+        .feature-text { font-size: 0.952rem; color: #6a9a7a; line-height: 1.4; }
+        .feature-text strong { color: #9abcaa; font-weight: 500; display: block; }
+        .left-footer { font-size: 0.83rem; color: #2a4a35; position: relative; z-index: 2; }
+
+        .right { width: 440px; background: linear-gradient(180deg, #0e1a12 0%, #0a1209 100%); padding: 3rem 2.75rem; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+        .right::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%); box-shadow: 0 0 20px var(--gold), 0 0 40px #c9a84c60; animation: topLineGlow 3s ease-in-out infinite alternate; }
+        @keyframes topLineGlow { from { box-shadow: 0 0 10px var(--gold), 0 0 20px #c9a84c40; } to { box-shadow: 0 0 25px var(--gold), 0 0 50px #c9a84c80; } }
+        .right::after { content: ''; position: absolute; bottom: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #c9a84c08, transparent 70%); animation: cornerPulse 5s ease-in-out infinite alternate; }
+        @keyframes cornerPulse { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.3); opacity: 1; } }
+        .right-inner { position: relative; z-index: 2; }
+        .form-heading { animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .form-title { font-family: var(--font-display); font-size: 2.08rem; font-weight: 700; color: var(--text); margin-bottom: 0.25rem; line-height: 1.1; }
+        .form-title span { font-style: italic; background: linear-gradient(135deg, var(--gold2), var(--gold3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .form-sub { font-size: 0.976rem; color: var(--muted); margin-bottom: 2rem; }
+        .alert { border-radius: 10px; padding: 0.7rem 1rem; font-size: 0.976rem; margin-bottom: 1.25rem; animation: alertPop 0.3s ease both; }
+        @keyframes alertPop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+        .alert-success { background: #27ae6012; border: 1px solid #27ae6035; color: var(--green-light); }
+        .alert-error { background: #e74c3c12; border: 1px solid #e74c3c35; color: var(--danger); }
+        .form-fields { display: flex; flex-direction: column; gap: 1.1rem; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.45s both; }
+        .field { position: relative; }
+        .field-label { display: block; font-size: 0.83rem; font-weight: 600; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.45rem; transition: color 0.2s; }
+        .field:focus-within .field-label { color: var(--gold); }
+        .field-input-wrap { position: relative; }
+        .field-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.098rem; pointer-events: none; opacity: 0.5; transition: opacity 0.2s; }
+        .field:focus-within .field-icon { opacity: 1; }
+        .field-input { width: 100%; background: #080e0a; border: 1px solid var(--border2); border-radius: 12px; padding: 0.85rem 1rem 0.85rem 2.75rem; color: var(--text); font-family: var(--font-sans); font-size: 1.098rem; outline: none; transition: all 0.25s; }
+        .field-input::placeholder { color: #3a5040; }
+        .field-input:focus { border-color: var(--gold); background: #0a1209; box-shadow: 0 0 0 3px #c9a84c15, 0 4px 20px rgba(0,0,0,0.3); }
+        .field-line { position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); transform: scaleX(0); transition: transform 0.3s ease; border-radius: 1px; }
+        .field:focus-within .field-line { transform: scaleX(1); }
+        .submit-wrap { margin-top: 0.5rem; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.6s both; }
+        .submit-btn { width: 100%; position: relative; background: linear-gradient(135deg, #1a4a30, #2d7a50, #1a4a30); background-size: 200% 200%; border: 1px solid #2d7a5060; border-radius: 12px; padding: 0.95rem; color: var(--gold2); font-family: var(--font-sans); font-size: 1.074rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; overflow: hidden; transition: all 0.3s; animation: btnBgMove 4s ease-in-out infinite; }
+        @keyframes btnBgMove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .submit-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0%, #ffffff08 50%, transparent 100%); transform: translateX(-100%); transition: transform 0.5s ease; }
+        .submit-btn:hover::before { transform: translateX(100%); }
+        .submit-btn:hover { border-color: var(--gold); box-shadow: 0 8px 30px rgba(45,122,80,0.4), 0 0 0 1px #c9a84c30; transform: translateY(-2px); color: var(--gold3); }
+        .submit-btn:active { transform: translateY(0); }
+        .btn-arrow { display: inline-block; margin-left: 0.5rem; transition: transform 0.3s; }
+        .submit-btn:hover .btn-arrow { transform: translateX(4px); }
+        .form-footer { text-align: center; margin-top: 1.5rem; font-size: 0.952rem; color: var(--muted); animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.7s both; }
+        .form-footer a { color: var(--gold); text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="bg-scene">
+    <div class="bg-gradient"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="grid-lines"></div>
+    <div class="particles" id="particles"></div>
+</div>
+
+<div class="page">
+    <div class="left">
+        <div class="left-bg"></div>
+        <div class="left-shine"></div>
+        <div class="left-content">
+            <div class="brand-wrap">
+                <div class="brand-icon-wrap">
+                    <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon Logo"
+                         style="width:80px;height:auto;border-radius:12px;display:block;margin-bottom:1rem;">
+                    <div class="brand-ring"></div>
+                    <div class="brand-ring2"></div>
+                </div>
+                <div class="brand-name">Aura Ceylon</div>
+                <div class="brand-tagline">Sri Lanka's premium traceable spice marketplace — from harvest to doorstep.</div>
+                <div class="left-divider"></div>
+            </div>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🌾</div>
+                    <div class="feature-text"><strong>Farm Direct</strong>Sourced from certified Sri Lankan farmers</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-text"><strong>QR Traceability</strong>Full batch history via QR scan</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📦</div>
+                    <div class="feature-text"><strong>Retail & Bulk</strong>B2C shop and B2B export orders</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-text"><strong>Verified Quality</strong>Admin-approved certifications</div>
+                </div>
+            </div>
+        </div>
+        <div class="left-footer">© 2026 Aura Ceylon · All rights reserved</div>
+    </div>
+
+    <div class="right">
+        <div class="right-inner">
+            <div class="form-heading">
+                <div class="form-title">Welcome <span>back</span></div>
+                <div class="form-sub">Sign in to your Aura Ceylon account</div>
+            </div>
+
+            <!-- Success messages -->
+            <div class="alert alert-success" th:if="${param.registered != null}">
+                ✅ Account created! Please sign in.
+            </div>
+            <div class="alert alert-success" th:if="${param.logout != null}">
+                👋 You've been signed out successfully.
+            </div>
+            <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <!-- Wrong password / generic error -->
+            <div class="alert alert-error" th:if="${param.error != null}">
+                ❌ Invalid email or password. Please try again.
+            </div>
+
+            <!-- ── DEACTIVATED ACCOUNT ERROR ──
+                 Shows when failureHandler redirects to ?disabled=true
+                 Reads the reason stored in session by SecurityConfig failureHandler
+                 Also shows if session has loginError even without ?disabled param -->
+            <div class="alert alert-error"
+                 th:if="${session.loginError != null}"
+                 style="display:block; border-color:#e74c3c60; background:#e74c3c15; line-height:1.6;">
+                🔒 <strong>Account Deactivated</strong><br>
+                <span th:text="${session.loginError}"
+                      style="font-size:0.952rem; margin-top:.3rem; display:block;"></span>
+                <a th:href="@{/support/reactivation}"
+                   style="font-size:0.878rem; color:#e74c3c; margin-top:.4rem; display:block;">
+                    Contact admin →
+                </a>
+            </div>
+
+            <form method="post" th:action="@{/login}">
+                <div class="form-fields">
+                    <div class="field">
+                        <label class="field-label">Email Address</label>
+                        <div class="field-input-wrap">
+                            <span class="field-icon">✉</span>
+                            <input class="field-input" type="email" name="email"
+                                   placeholder="you@example.com" required>
+                            <div class="field-line"></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Password</label>
+                        <div class="field-input-wrap">
+                            <span class="field-icon">🔒</span>
+                            <input class="field-input" type="password" name="password"
+                                   placeholder="••••••••" required>
+                            <div class="field-line"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="submit-wrap">
+                    <button class="submit-btn" type="submit">
+                        Sign In <span class="btn-arrow">→</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="form-footer">
+                Don't have an account? <a th:href="@{/register}">Create one →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+            left:${Math.random()*100}%;
+            bottom:${Math.random()*20}%;
+            width:${Math.random()*3+1}px;
+            height:${Math.random()*3+1}px;
+            animation-duration:${Math.random()*6+5}s;
+            animation-delay:${Math.random()*10}s;
+        `;
+        container.appendChild(p);
+    }
+</script>
+</body>
+</html>

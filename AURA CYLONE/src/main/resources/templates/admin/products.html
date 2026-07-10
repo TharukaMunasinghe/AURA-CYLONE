@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Products — Aura Ceylon Admin</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon"></div>
+        <div><div class="brand-name">Aura Ceylon</div><div class="brand-role">Admin Portal</div></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item active" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Supply & Farmer <span>Management</span></div>
+        <div class="admin-profile">
+            <div class="profile-avatar">AD</div>
+            <span class="profile-name">Admin</span>
+        </div>
+    </header>
+
+    <div class="page-content">
+
+        <!-- SUCCESS MESSAGE -->
+        <div class="success-banner" th:if="${param.success != null}">
+            ✅ Product added successfully!
+        </div>
+
+        <!-- ANALYTICS (Products ↔ Farmers) -->
+        <div class="table-panel" style="margin-bottom:1.25rem;">
+            <div class="table-header">
+                <div class="table-title">📊 Products &amp; Farmers Overview</div>
+                <div class="table-count">Live from approved farmer submissions</div>
+            </div>
+            <div style="padding:1.25rem;">
+                <div style="display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+                    <div style="padding:.65rem .9rem; border-radius:12px; border:1px solid rgba(201,168,76,0.18); background:rgba(255,255,255,0.02);">
+                        <div style="font-size:0.82rem; letter-spacing:.12em; text-transform:uppercase; color:#567068;">Total spice available</div>
+                        <div style="font-family:'DM Mono',monospace; font-size:1.242rem; color:#e8c96a;">
+                            <span th:text="${#numbers.formatDecimal(totalAvailableKg,1,'COMMA',2,'POINT')}">0.00</span> kg
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(201,168,76,0.18); border-radius:14px; padding:1rem;">
+                    <div style="font-size:0.952rem; color:#a8bdb8; margin-bottom:.6rem;">Farmers supplying each spice</div>
+                    <canvas id="spiceFarmersChart" height="140"></canvas>
+                </div>
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(201,168,76,0.18); border-radius:14px; padding:1rem;">
+                    <div style="font-size:0.952rem; color:#a8bdb8; margin-bottom:.6rem;">Approved listings by farmer</div>
+                    <canvas id="farmerListingsChart" height="140"></canvas>
+                </div>
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(201,168,76,0.18); border-radius:14px; padding:1rem; grid-column:1/-1;">
+                    <div style="font-size:0.952rem; color:#a8bdb8; margin-bottom:.6rem;">Category-wise spice quantity (kg)</div>
+                    <canvas id="categoryStockChart" height="120"></canvas>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTS TABLE -->
+        <div class="table-panel">
+            <div class="table-header">
+                <div class="table-title">🌿 All Products</div>
+                <div class="table-count" th:text="${#lists.size(products)} + ' products'">0 products</div>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+                <div class="empty-icon">🌿</div>
+                <div class="empty-text">No products added yet</div>
+                <div class="empty-hint">Use the form above to add your first spice product</div>
+            </div>
+            <table th:if="${!#lists.isEmpty(products)}">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price / kg</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Added</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="product : ${products}" th:data-product-id="${product.id}">
+                    <td>
+                        <div class="product-name-cell" th:text="${product.name}">Name</div>
+                        <div class="product-desc" th:text="${product.description}">Description</div>
+                    </td>
+                    <td><span class="category-tag" th:text="${product.category}">Category</span></td>
+                    <td class="price-cell" th:text="'LKR ' + ${#numbers.formatDecimal(product.pricePerKg,1,'COMMA',2,'POINT')}">LKR 0.00</td>
+                    <td>
+                            <span th:class="${product.stockKg.doubleValue() < 50 ? 'stock-cell stock-low' : 'stock-cell'}"
+                                  th:text="${#numbers.formatDecimal(product.stockKg,1,'COMMA',2,'POINT')} + ' kg'">0 kg</span>
+                    </td>
+                    <td>
+                        <span th:if="${product.isActive}"   class="badge badge-green">Active</span>
+                        <span th:unless="${product.isActive}" class="badge badge-muted">Inactive</span>
+                    </td>
+                    <td th:text="${product.createdAt != null ? #temporals.format(product.createdAt,'dd MMM yyyy') : '—'}">—</td>
+                    <td>
+                        <div class="action-group">
+                            <button class="action-btn action-btn-delete"
+                                    th:data-product-id="${product.id}"
+                                    th:data-product-name="${product.name}">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <div class="modal-title">Delete Product</div>
+        <div class="modal-sub">Are you sure you want to delete <strong id="deleteProductName"></strong>? This cannot be undone.</div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+            <button class="btn-danger" id="confirmDeleteBtn">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+    <span id="toastMsg">Action completed</span>
+</div>
+
+<script th:src="@{/js/products.js}"></script>
+<script th:inline="javascript">
+    (function () {
+        const sLabels = /*[[${spiceLabels}]]*/ [];
+        const sCounts = /*[[${spiceCounts}]]*/ [];
+        const fLabels = /*[[${farmerLabels}]]*/ [];
+        const fCounts = /*[[${farmerCounts}]]*/ [];
+        const cLabels = /*[[${categoryLabels}]]*/ [];
+        const cTotals = /*[[${categoryTotals}]]*/ [];
+
+        // ── Premium chart theme (Aura Ceylon) ──
+        const gridColor = 'rgba(38, 62, 55, 0.55)';   // deep green grid
+        const tickColor = 'rgba(220, 235, 230, 0.78)';// readable on dark
+        const titleColor= 'rgba(232, 237, 233, 0.92)';
+        const accentGold= '#E8C96A';
+        const accentEmer= '#4CB8A8';
+
+        // Curated, professional palette (emerald / gold / slate / teal)
+        const palette = [
+            '#4CB8A8', // teal
+            '#E8C96A', // gold
+            '#2D7A50', // emerald
+            '#3A6EA5', // steel blue
+            '#7C5C9B', // muted purple
+            '#2F5D62', // deep teal
+            '#9A7B4F', // bronze
+            '#4E6E5D', // slate green
+            '#2B3A42', // charcoal slate
+            '#6FAE87', // soft green
+            '#B9A46A', // soft gold
+            '#4A8FCC'  // blue
+        ];
+
+        function alpha(hex, a) {
+            const h = hex.replace('#','');
+            const r = parseInt(h.slice(0,2),16);
+            const g = parseInt(h.slice(2,4),16);
+            const b = parseInt(h.slice(4,6),16);
+            return `rgba(${r},${g},${b},${a})`;
+        }
+
+        function barGradient(ctx) {
+            const g = ctx.createLinearGradient(0, 0, 0, 180);
+            g.addColorStop(0, alpha(accentGold, 0.55));
+            g.addColorStop(0.6, alpha('#C9A84C', 0.22));
+            g.addColorStop(1, alpha('#1E5C55', 0.08));
+            return g;
+        }
+
+        // Global defaults
+        if (window.Chart) {
+            Chart.defaults.color = tickColor;
+            Chart.defaults.font.family = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+        }
+
+        const spiceCtx = document.getElementById('spiceFarmersChart');
+        if (spiceCtx && window.Chart) {
+            const bg = barGradient(spiceCtx.getContext('2d'));
+            new Chart(spiceCtx, {
+                type: 'bar',
+                data: {
+                    labels: sLabels,
+                    datasets: [{
+                        label: 'Farmers',
+                        data: sCounts,
+                        backgroundColor: bg,
+                        borderColor: alpha(accentGold, 0.75),
+                        borderWidth: 1.4,
+                        borderRadius: 12,
+                        maxBarThickness: 34,
+                        hoverBackgroundColor: alpha(accentGold, 0.72)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(7, 15, 13, 0.95)',
+                            borderColor: alpha(accentGold, 0.35),
+                            borderWidth: 1,
+                            titleColor: titleColor,
+                            bodyColor: tickColor,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: tickColor, maxRotation: 0, autoSkip: true },
+                            border: { display: false }
+                        },
+                        y: {
+                            grid: { color: gridColor },
+                            ticks: { color: tickColor, precision: 0 },
+                            beginAtZero: true,
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        const farmerCtx = document.getElementById('farmerListingsChart');
+        if (farmerCtx && window.Chart) {
+            const colors = fLabels.map((_, i) => alpha(palette[i % palette.length], 0.58));
+            const borders = fLabels.map((_, i) => alpha(palette[i % palette.length], 0.85));
+            new Chart(farmerCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: fLabels,
+                    datasets: [{
+                        label: 'Approved listings',
+                        data: fCounts,
+                        backgroundColor: colors,
+                        borderColor: borders,
+                        borderWidth: 1.2,
+                        hoverOffset: 8,
+                        spacing: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: tickColor,
+                                boxWidth: 10,
+                                boxHeight: 10,
+                                padding: 14
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(7, 15, 13, 0.95)',
+                            borderColor: alpha(accentEmer, 0.35),
+                            borderWidth: 1,
+                            titleColor: titleColor,
+                            bodyColor: tickColor,
+                            padding: 12
+                        }
+                    }
+                }
+            });
+        }
+
+        const catCtx = document.getElementById('categoryStockChart');
+        if (catCtx && window.Chart) {
+            const bg = cLabels.map((_, i) => alpha(palette[i % palette.length], 0.42));
+            const bd = cLabels.map((_, i) => alpha(palette[i % palette.length], 0.85));
+            new Chart(catCtx, {
+                type: 'bar',
+                data: {
+                    labels: cLabels,
+                    datasets: [{
+                        label: 'kg',
+                        data: cTotals,
+                        backgroundColor: bg,
+                        borderColor: bd,
+                        borderWidth: 1.2,
+                        borderRadius: 12,
+                        maxBarThickness: 44
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(7, 15, 13, 0.95)',
+                            borderColor: alpha(accentEmer, 0.35),
+                            borderWidth: 1,
+                            titleColor: titleColor,
+                            bodyColor: tickColor,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: (ctx) => ' ' + (ctx.parsed.y ?? 0) + ' kg'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: tickColor }, border: { display: false } },
+                        y: { grid: { color: gridColor }, ticks: { color: tickColor }, beginAtZero: true, border: { display: false } }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>

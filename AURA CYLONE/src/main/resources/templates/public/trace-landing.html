@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>QR Trace — Aura Ceylon</title>
+    <!-- html5-qrcode: lightweight camera-based QR scanner -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        *{box-sizing:border-box; margin:0; padding:0;}
+        html,body{background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh;}
+        a{color:inherit; text-decoration:none;}
+
+        /* ─── NAV ─── */
+        .nav{
+            background:var(--surface); padding:1rem 2rem; display:flex; align-items:center;
+            justify-content:space-between; border-bottom:1px solid var(--border);
+        }
+        .nav-brand{font-family:var(--font-display); font-size:1.352rem; font-weight:700; color:var(--gold2);}
+        .nav-links{display:flex; align-items:center; gap:1.5rem;}
+        .nav-links a{font-size:1rem; color:var(--text2); transition:color .2s;}
+        .nav-links a:hover{color:var(--gold2);}
+        .nav-btn{
+            background:var(--gold); color:#000; padding:.5rem 1.2rem; border-radius:20px;
+            font-weight:600; font-size:0.952rem; border:none; cursor:pointer;
+        }
+        .nav-btn:hover{background:var(--gold2);}
+
+        /* ─── HERO ─── */
+        .hero{
+            padding:4rem 2rem 3rem; text-align:center; position:relative; overflow:hidden;
+            background:radial-gradient(ellipse at top,#1a2a26 0%,var(--bg) 55%);
+        }
+        .hero::before{
+            content:''; position:absolute; inset:0; opacity:.08;
+            background-image:
+                radial-gradient(circle at 20% 30%, var(--gold) 0, transparent 40%),
+                radial-gradient(circle at 80% 70%, var(--green2) 0, transparent 40%);
+        }
+        .hero-content{position:relative; z-index:1; max-width:720px; margin:0 auto;}
+        .hero-badge{
+            display:inline-flex; align-items:center; gap:.4rem; background:var(--gold-soft);
+            border:1px solid var(--gold-dim); border-radius:20px; padding:.35rem .9rem;
+            font-size:0.854rem; color:var(--gold2); letter-spacing:.12em; text-transform:uppercase;
+            margin-bottom:1.25rem;
+        }
+        .hero h1{
+            font-family:var(--font-display); font-size:3.536rem; font-weight:700;
+            line-height:1.1; margin-bottom:.75rem;
+        }
+        .hero h1 em{font-style:italic; color:var(--gold2);}
+        .hero p{font-size:1.08rem; color:var(--text2); max-width:540px; margin:0 auto; line-height:1.6;}
+
+        /* ─── MAIN LAYOUT ─── */
+        .container{max-width:1100px; margin:0 auto; padding:0 1.5rem 5rem;}
+        .scanner-grid{
+            display:grid; grid-template-columns:minmax(0,720px);
+            justify-content:center; gap:1.5rem;
+            margin-top:2rem;
+        }
+
+        /* ─── PANEL ─── */
+        .panel{
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:18px; padding:1.75rem; position:relative;
+        }
+        .panel-title{
+            font-family:var(--font-display); font-size:1.456rem; font-weight:600;
+            color:var(--gold2); margin-bottom:.3rem;
+        }
+        .panel-sub{font-size:0.952rem; color:var(--muted); margin-bottom:1.25rem;}
+
+        /* ─── SCANNER AREA ─── */
+        .scanner-wrap{
+            background:#000; border-radius:14px; overflow:hidden; position:relative;
+            min-height:560px; display:flex; align-items:center; justify-content:center;
+            border:1px solid var(--border2);
+        }
+        #qr-reader{width:100% !important; background:#000;}
+        #qr-reader video{
+            width:100% !important;
+            height:auto !important;
+            max-width:100% !important;
+            border-radius:0 !important;
+        }
+        /* Make the camera preview larger on desktop */
+        #qr-reader__scan_region{
+            min-height:520px !important;
+            display:flex !important;
+            align-items:center !important;
+            justify-content:center !important;
+        }
+        #qr-reader__dashboard_section_csr > span{font-size:0 !important;}
+        #qr-reader__dashboard{background:#0b1412 !important; padding:.75rem !important;}
+        #qr-reader select, #qr-reader button{
+            background:var(--surface2) !important; color:var(--text) !important;
+            border:1px solid var(--border2) !important; border-radius:6px !important;
+            padding:.35rem .7rem !important; font-size:0.915rem !important;
+            font-family:var(--font-sans) !important;
+        }
+        #qr-reader img{display:none !important;}
+
+        /* Responsive: fill more of viewport height */
+        @media (min-width: 980px){
+            .container{max-width:1280px;}
+            .scanner-grid{grid-template-columns:minmax(0,980px);}
+            .scanner-wrap{min-height:680px;}
+            #qr-reader__scan_region{min-height:640px !important;}
+        }
+        @media (max-width: 560px){
+            .scanner-wrap{min-height:72vh;}
+            #qr-reader__scan_region{min-height:64vh !important;}
+        }
+
+        .scanner-idle{
+            text-align:center; color:var(--text2); padding:2rem;
+        }
+        .scanner-idle .icon{
+            font-size:3.64rem; margin-bottom:.6rem; filter:grayscale(.4);
+        }
+        .scanner-idle h3{
+            font-family:var(--font-display); font-size:1.352rem;
+            color:var(--text); margin-bottom:.4rem;
+        }
+        .scanner-idle p{font-size:0.952rem; margin-bottom:1.2rem;}
+
+        .scan-btn{
+            display:inline-flex; align-items:center; gap:.5rem;
+            background:linear-gradient(135deg,var(--gold),var(--gold2));
+            color:#000; padding:.8rem 1.6rem; border-radius:10px;
+            font-size:1rem; font-weight:600; border:none; cursor:pointer;
+            transition:transform .15s, box-shadow .15s;
+        }
+        .scan-btn:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(201,168,76,.25);}
+        .scan-btn.stop{
+            background:transparent; color:var(--danger);
+            border:1px solid var(--danger)55;
+        }
+        .scan-controls{
+            display:flex; gap:.6rem; justify-content:center; margin-top:1rem;
+        }
+
+        /* Corners overlay (decorative) */
+        .corners{position:absolute; inset:1rem; pointer-events:none;}
+        .corners::before, .corners::after,
+        .corners > span::before, .corners > span::after{
+            content:''; position:absolute; width:30px; height:30px;
+            border-color:var(--gold2); border-style:solid; border-width:0;
+        }
+        .corners::before{top:0; left:0; border-top-width:3px; border-left-width:3px; border-top-left-radius:6px;}
+        .corners::after{top:0; right:0; border-top-width:3px; border-right-width:3px; border-top-right-radius:6px;}
+        .corners > span::before{bottom:0; left:0; border-bottom-width:3px; border-left-width:3px; border-bottom-left-radius:6px;}
+        .corners > span::after{bottom:0; right:0; border-bottom-width:3px; border-right-width:3px; border-bottom-right-radius:6px;}
+
+        /* ─── MANUAL SEARCH ─── */
+        .search-form{display:flex; gap:.5rem;}
+        .search-form input{
+            flex:1; background:var(--bg2); border:1px solid var(--border2);
+            border-radius:10px; padding:.85rem 1rem; color:var(--text);
+            font-size:1.037rem; font-family:'DM Mono',monospace; letter-spacing:.05em;
+            outline:none; transition:border-color .2s;
+        }
+        .search-form input:focus{border-color:var(--gold2);}
+        .search-form input::placeholder{color:var(--muted); letter-spacing:.03em;}
+        .search-form button{
+            background:var(--gold); color:#000; border:none; border-radius:10px;
+            padding:0 1.4rem; font-size:1rem; font-weight:600; cursor:pointer;
+            font-family:var(--font-sans); transition:background .2s;
+        }
+        .search-form button:hover{background:var(--gold2);}
+
+        .divider-or{
+            display:flex; align-items:center; gap:.8rem; margin:1.25rem 0;
+            color:var(--muted); font-size:0.854rem; letter-spacing:.2em; text-transform:uppercase;
+        }
+        .divider-or::before,.divider-or::after{
+            content:''; flex:1; height:1px; background:var(--border2);
+        }
+
+        .examples{
+            margin-top:1rem; padding-top:1rem; border-top:1px dashed var(--border2);
+        }
+        .examples-label{font-size:0.854rem; color:var(--muted); margin-bottom:.5rem; letter-spacing:.05em;}
+        .example-chips{display:flex; flex-wrap:wrap; gap:.4rem;}
+        .example-chip{
+            display:inline-block; background:var(--green-soft); border:1px solid rgba(35, 92, 72, 0.35);
+            color:var(--green2); font-family:'DM Mono',monospace; font-size:0.878rem;
+            padding:.3rem .7rem; border-radius:6px; transition:all .15s;
+        }
+        .example-chip:hover{background:var(--green2); color:#000;}
+
+        /* ─── RECENT BATCHES ─── */
+        .recent-section{margin-top:3rem;}
+        .section-head{
+            display:flex; align-items:flex-end; justify-content:space-between;
+            margin-bottom:1.25rem;
+        }
+        .section-title{
+            font-family:var(--font-display); font-size:1.872rem;
+            color:var(--text); font-weight:600;
+        }
+        .section-sub{font-size:0.976rem; color:var(--muted); margin-top:.3rem;}
+
+        .batch-grid{
+            display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+            gap:1rem;
+        }
+        .batch-card{
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:14px; padding:1.1rem; transition:all .2s;
+            display:flex; flex-direction:column; gap:.55rem;
+        }
+        .batch-card:hover{
+            border-color:var(--gold2); transform:translateY(-2px);
+            box-shadow:0 10px 24px rgba(0,0,0,.35);
+        }
+        .batch-code{
+            font-family:'DM Mono',monospace; font-size:0.952rem; color:var(--gold2);
+            letter-spacing:.05em; font-weight:500;
+        }
+        .batch-spice{
+            font-family:var(--font-display); font-size:1.296rem;
+            color:var(--text); font-weight:600;
+        }
+        .batch-meta{
+            font-size:0.878rem; color:var(--muted); display:flex; gap:.5rem; flex-wrap:wrap;
+        }
+        .batch-meta span::before{content:'•'; margin-right:.5rem; color:var(--border2);}
+        .batch-meta span:first-child::before{content:'';}
+        .batch-cta{
+            margin-top:auto; font-size:0.878rem; color:var(--gold2);
+            display:inline-flex; align-items:center; gap:.3rem;
+        }
+
+        .no-recent{
+            text-align:center; color:var(--muted); font-size:0.976rem; padding:2rem;
+            background:var(--surface); border:1px dashed var(--border2); border-radius:12px;
+        }
+
+        /* ─── HOW IT WORKS ─── */
+        .how-section{margin-top:3.5rem;}
+        .how-grid{
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem;
+        }
+        .how-step{
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:14px; padding:1.4rem; text-align:center;
+        }
+        .how-icon{
+            font-size:2.08rem; margin-bottom:.6rem;
+        }
+        .how-step h4{
+            font-family:var(--font-display); font-size:1.242rem;
+            color:var(--gold2); margin-bottom:.4rem;
+        }
+        .how-step p{
+            font-size:0.952rem; color:var(--text2); line-height:1.6;
+        }
+
+        /* ─── FLASH ─── */
+        .flash{
+            position:fixed; top:90px; left:50%; transform:translateX(-50%);
+            background:var(--danger); color:#fff; padding:.75rem 1.5rem;
+            border-radius:10px; font-size:0.976rem; z-index:100; display:none;
+            animation:fadeIn .3s;
+        }
+        @keyframes fadeIn{from{opacity:0; transform:translate(-50%,-10px);} to{opacity:1; transform:translateX(-50%);}}
+
+        /* ─── FOOTER ─── */
+        footer{
+            text-align:center; padding:2rem; color:var(--muted); font-size:0.915rem;
+            border-top:1px solid var(--border); margin-top:3rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+    <a th:href="@{/}" class="nav-brand">🌿 Aura Ceylon</a>
+    <div class="nav-links">
+        <a th:href="@{/shop}">Shop</a>
+        <a th:href="@{/trace}" style="color:var(--gold2);">QR Trace</a>
+        <a th:href="@{/batches}">Batch Trace</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="nav-btn">Login</a>
+        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/dashboard}">My Dashboard</a>
+        <a sec:authorize="hasRole('ADMIN')"      th:href="@{/admin/dashboard}">Admin</a>
+        <a sec:authorize="hasRole('FARMER')"     th:href="@{/farmer/dashboard}">Farmer</a>
+        <a sec:authorize="hasRole('BULK_BUYER')" th:href="@{/b2b/dashboard}">B2B</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="nav-btn">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">🔍 Traceability · From Farm To Kitchen</div>
+        <h1>Scan. Verify. <em>Trust.</em></h1>
+        <p>Every batch of Aura Ceylon spices carries a unique QR code.
+           Scan it with your phone camera to see the full journey —
+           farmer, harvest date, processing, and lab results.</p>
+    </div>
+</section>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- Flash message for scanner errors -->
+    <div class="flash" id="flash"></div>
+
+    <div class="scanner-grid">
+
+        <!-- ── LEFT: LIVE QR SCANNER ── -->
+        <div class="panel">
+            <div class="panel-title">📷 Live QR Scanner</div>
+            <div class="panel-sub">Point your camera at any Aura Ceylon batch QR code.</div>
+
+            <div class="scanner-wrap" id="scannerWrap">
+                <div class="scanner-idle" id="scannerIdle">
+                    <div class="icon">📱</div>
+                    <h3>Ready to Scan</h3>
+                    <p>Grant camera permission to begin live QR detection.</p>
+                    <button type="button" class="scan-btn" onclick="startScanner()">
+                        ▶ Start Camera
+                    </button>
+                </div>
+                <div id="qr-reader" style="display:none;"></div>
+                <div class="corners" id="corners" style="display:none;"><span></span></div>
+            </div>
+
+            <div class="scan-controls" id="scanControls" style="display:none;">
+                <button type="button" class="scan-btn stop" onclick="stopScanner()">
+                    ✕ Stop Scanner
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── RECENT VERIFIED BATCHES ── -->
+    <section class="recent-section" th:if="${!#lists.isEmpty(recentBatches)}">
+        <div class="section-head">
+            <div>
+                <div class="section-title">Recently Verified Batches</div>
+                <div class="section-sub">Tap any batch to view its traceability page.</div>
+            </div>
+        </div>
+        <div class="batch-grid">
+            <a th:each="b : ${recentBatches}"
+               th:href="@{'/trace/' + ${b.batchCode}}"
+               class="batch-card">
+                <div class="batch-code" th:text="${b.batchCode}">BATCH-2026-001</div>
+                <div class="batch-spice" th:text="${b.submission.spiceName}">Cinnamon</div>
+                <div class="batch-meta">
+                    <span th:text="${b.submission.region}">Matale</span>
+                    <span th:text="${b.submission.farmer.fullName}">Farmer</span>
+                    <span th:if="${b.submission.harvestDate != null}"
+                          th:text="'Harvested ' + ${#temporals.format(b.submission.harvestDate, 'MMM yyyy')}">Nov 2025</span>
+                </div>
+                <div class="batch-cta">View trace →</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ── HOW IT WORKS ── -->
+    <section class="how-section">
+        <div class="section-head">
+            <div>
+                <div class="section-title">How QR Trace Works</div>
+                <div class="section-sub">Three simple steps — full supply-chain visibility.</div>
+            </div>
+        </div>
+        <div class="how-grid">
+            <div class="how-step">
+                <div class="how-icon">📦</div>
+                <h4>1. Find The Code</h4>
+                <p>Every Aura Ceylon product packet carries a QR code and a printed
+                   <span style="font-family:'DM Mono',monospace; color:var(--gold2);">BATCH-YYYY-NNN</span>
+                   identifier.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-icon">📷</div>
+                <h4>2. Scan The Code</h4>
+                <p>Point your camera at the QR code — the live scanner above decodes it instantly.</p>
+            </div>
+            <div class="how-step">
+                <div class="how-icon">✓</div>
+                <h4>3. Verify Everything</h4>
+                <p>See the farmer, the region, harvest date, processing costs, and lab-verified results — all in one place.</p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    © 2026 Aura Ceylon · Transparent Spice Sourcing from Sri Lanka
+</footer>
+
+<!-- ─── QR SCANNER LOGIC ─── -->
+<script>
+    // html5-qrcode instance — created once on first start
+    let html5QrCode = null;
+    let isScanning  = false;
+
+    function showFlash(msg) {
+        const el = document.getElementById('flash');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    // Extract the destination route from any scanned payload.
+    // We accept:
+    //   Batch QR:
+    //     "BATCH-2026-003"                  → /trace/BATCH-2026-003
+    //     "http://host/trace/BATCH-.."      → /trace/BATCH-....
+    //   Submission QR:
+    //     "SUB-2026-000123"                 → /trace/submission/SUB-2026-000123
+    //     "http://host/trace/submission/.." → /trace/submission/SUB-....
+    function extractTracePath(raw) {
+        if (!raw) return null;
+        const cleaned = raw.trim();
+
+        const subUrl = cleaned.match(/\/trace\/submission\/([A-Za-z0-9\-_]+)/i);
+        if (subUrl) return '/trace/submission/' + subUrl[1].toUpperCase();
+
+        // Never treat /trace/submission/... as a batch code (would wrongly use "submission").
+        const batchUrl = cleaned.match(/\/trace\/(?!submission\/)([A-Za-z0-9\-_]+)/i);
+        if (batchUrl) return '/trace/' + batchUrl[1].toUpperCase();
+
+        const token = cleaned.replace(/[^A-Za-z0-9\-_]/g, '').toUpperCase();
+        if (token.startsWith('SUB-')) return '/trace/submission/' + token;
+        return '/trace/' + token;
+    }
+
+    function onScanSuccess(decoded) {
+        const path = extractTracePath(decoded);
+        if (!path) { showFlash('Invalid QR code'); return; }
+        // Stop scanner before redirecting to release the camera cleanly
+        stopScanner();
+        window.location.href = path;
+    }
+
+    function onScanError(_err) {
+        // Ignored — fires on every frame with no QR in view
+    }
+
+    function startScanner() {
+        const idle     = document.getElementById('scannerIdle');
+        const reader   = document.getElementById('qr-reader');
+        const corners  = document.getElementById('corners');
+        const controls = document.getElementById('scanControls');
+
+        idle.style.display     = 'none';
+        reader.style.display   = 'block';
+        corners.style.display  = 'block';
+        controls.style.display = 'flex';
+
+        if (!html5QrCode) {
+            html5QrCode = new Html5Qrcode('qr-reader');
+        }
+
+        const config = {
+            fps: 10,
+            qrbox: { width: 260, height: 260 },
+            aspectRatio: 1.0
+        };
+
+        html5QrCode.start(
+            { facingMode: 'environment' },   // rear camera on mobile
+            config,
+            onScanSuccess,
+            onScanError
+        ).then(() => {
+            isScanning = true;
+        }).catch(err => {
+            console.error('Camera start failed:', err);
+            showFlash('Could not access camera. Please grant camera permission and try again.');
+            stopScanner();
+        });
+    }
+
+    function stopScanner() {
+        const idle     = document.getElementById('scannerIdle');
+        const reader   = document.getElementById('qr-reader');
+        const corners  = document.getElementById('corners');
+        const controls = document.getElementById('scanControls');
+
+        const finish = () => {
+            isScanning = false;
+            reader.style.display   = 'none';
+            corners.style.display  = 'none';
+            controls.style.display = 'none';
+            idle.style.display     = 'block';
+        };
+
+        if (html5QrCode && isScanning) {
+            html5QrCode.stop().then(finish).catch(finish);
+        } else {
+            finish();
+        }
+    }
+
+    // Clean shutdown on navigation so the camera light actually turns off
+    window.addEventListener('beforeunload', () => {
+        if (html5QrCode && isScanning) {
+            html5QrCode.stop().catch(() => {});
+        }
+    });
+</script>
+
+</body>
+</html>

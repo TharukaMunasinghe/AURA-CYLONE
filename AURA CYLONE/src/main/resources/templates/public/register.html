@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Create Account</title>
+    <style>
+        /* ── CSS Variables ── */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+          background: var(--bg); font-family: var(--font-sans);
+          min-height: 100vh; overflow-x: hidden;
+          display: flex; align-items: center; justify-content: center;
+          padding: 2rem 1rem;
+        }
+
+        /* ── BACKGROUND ANIMATIONS ── */
+        .bg-scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+        .bg-gradient {
+          position: absolute; inset: 0;
+          background:
+            radial-gradient(ellipse 70% 60% at 80% 40%, #1a4a3022 0%, transparent 60%),
+            radial-gradient(ellipse 50% 70% at 10% 70%, #c9a84c10 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 50% 0%, #1a4a3015 0%, transparent 50%);
+          animation: bgShift 10s ease-in-out infinite alternate;
+        }
+        @keyframes bgShift { 0% { opacity:1; transform:scale(1); } 100% { opacity:0.7; transform:scale(1.04); } }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); }
+        .orb1 { width: 450px; height: 450px; background: radial-gradient(circle, #1a4a3028, transparent 70%); top: -80px; right: -80px; animation: orbA 14s ease-in-out infinite; }
+        .orb2 { width: 380px; height: 380px; background: radial-gradient(circle, #c9a84c15, transparent 70%); bottom: -60px; left: -60px; animation: orbB 11s ease-in-out infinite; }
+        @keyframes orbA { 0%,100%{transform:translate(0,0)scale(1);} 50%{transform:translate(-40px,50px)scale(1.1);} }
+        @keyframes orbB { 0%,100%{transform:translate(0,0)scale(1);} 50%{transform:translate(50px,-40px)scale(1.15);} }
+        .grid-lines { position: absolute; inset: 0; background-image: linear-gradient(rgba(201,168,76,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.02) 1px, transparent 1px); background-size: 60px 60px; animation: gridDrift 25s linear infinite; }
+        @keyframes gridDrift { 0%{transform:translate(0,0);} 100%{transform:translate(60px,60px);} }
+        .particles { position: absolute; inset: 0; pointer-events: none; }
+        .particle { position: absolute; border-radius: 50%; background: var(--gold); opacity: 0; animation: particleRise linear infinite; }
+        @keyframes particleRise { 0%{opacity:0;transform:translateY(0) scale(0);} 10%{opacity:0.6;transform:translateY(-20px) scale(1);} 90%{opacity:0.15;transform:translateY(-130px) scale(0.4);} 100%{opacity:0;transform:translateY(-150px) scale(0);} }
+
+        /* ── PAGE LAYOUT ── */
+        .page { position: relative; z-index: 10; width: 1000px; display: flex; border-radius: 28px; overflow: hidden; border: 1px solid #2a3e3050; box-shadow: 0 0 0 1px #c9a84c10, 0 60px 120px rgba(0,0,0,0.8), inset 0 1px 0 #ffffff08; animation: pageReveal 0.8s cubic-bezier(0.16,1,0.3,1) both; }
+        @keyframes pageReveal { from { opacity:0; transform:translateY(30px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+        /* ── LEFT PANEL ── */
+        .left { width: 380px; position: relative; overflow: hidden; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(160deg, #0a1a0f 0%, #112218 50%, #0a1a0f 100%); flex-shrink: 0; }
+        .left-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 50% at 50% 0%, #2d7a5012 0%, transparent 60%), radial-gradient(ellipse 80% 100% at 0% 80%, #c9a84c08 0%, transparent 60%); animation: leftBgPulse 7s ease-in-out infinite alternate; }
+        @keyframes leftBgPulse { from{opacity:0.5;} to{opacity:1;} }
+        .left-shine { position: absolute; top: -150px; right: -150px; width: 500px; height: 500px; background: conic-gradient(from 0deg, transparent, #c9a84c06 60deg, transparent 120deg); animation: shineSpin 25s linear infinite; }
+        @keyframes shineSpin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+        .left-content { position: relative; z-index: 2; }
+        .brand-wrap { animation: slideRight 0.7s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
+        @keyframes slideRight { from{opacity:0;transform:translateX(-20px);} to{opacity:1;transform:translateX(0);} }
+        .brand-icon-wrap { position:relative; width:58px; height:58px; margin-bottom:1.25rem; }
+        .brand-icon { width:58px; height:58px; background: linear-gradient(135deg, var(--green2), var(--green3)); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.664rem; border:1px solid #c9a84c30; position:relative; z-index:1; animation: iconPulse 3s ease-in-out infinite; }
+        @keyframes iconPulse { 0%,100%{box-shadow:0 8px 25px rgba(26,74,48,0.5),0 0 0 1px #c9a84c15;} 50%{box-shadow:0 8px 35px rgba(45,122,80,0.7),0 0 0 1px #c9a84c35,0 0 30px #c9a84c12;} }
+        .brand-ring  { position:absolute; inset:-7px; border-radius:21px; border:1px solid #c9a84c20; animation:ringPulse 3s ease-in-out infinite; }
+        .brand-ring2 { position:absolute; inset:-14px; border-radius:26px; border:1px solid #c9a84c10; animation:ringPulse 3s ease-in-out 0.5s infinite; }
+        @keyframes ringPulse { 0%,100%{opacity:0.5;transform:scale(1);} 50%{opacity:1;transform:scale(1.03);} }
+        .brand-name { font-family:var(--font-display); font-size:2.184rem; font-weight:700; background:linear-gradient(135deg, var(--gold2), var(--gold3), var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:0.04em; line-height:1; margin-bottom:0.4rem; background-size:200% 200%; animation:goldShimmer 4s ease-in-out infinite; }
+        @keyframes goldShimmer { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
+        .brand-tagline { font-size:0.952rem; color:#5a8a6a; line-height:1.6; max-width:220px; }
+        .left-divider { width:50px; height:1px; background:linear-gradient(90deg, var(--gold), transparent); margin:1.75rem 0; animation:dividerGrow 1s ease 0.5s both; }
+        @keyframes dividerGrow { from{width:0;opacity:0;} to{width:50px;opacity:1;} }
+        .roles-label { font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.75rem; }
+        .role-cards { display:flex; flex-direction:column; gap:0.55rem; }
+        .role-card { display:flex; align-items:center; gap:0.7rem; padding:0.65rem 0.85rem; border-radius:10px; background:#ffffff05; border:1px solid #ffffff08; opacity:0; animation:featureSlide 0.5s ease forwards; transition:all 0.2s; }
+        .role-card:hover { background:#ffffff0a; border-color:#c9a84c20; }
+        .role-card:nth-child(1){animation-delay:0.4s;} .role-card:nth-child(2){animation-delay:0.5s;} .role-card:nth-child(3){animation-delay:0.6s;}
+        @keyframes featureSlide { from{opacity:0;transform:translateX(-12px);} to{opacity:1;transform:translateX(0);} }
+        .rc-icon { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,#1a4a3025,#2d7a5015); border:1px solid #2d7a5025; display:flex; align-items:center; justify-content:center; font-size:1.037rem; flex-shrink:0; }
+        .rc-info .rc-name { font-size:0.952rem; font-weight:500; color:#8abcaa; }
+        .rc-info .rc-desc { font-size:0.83rem; color:#3a6045; margin-top:0.05rem; }
+        .left-footer { font-size:0.82rem; color:#2a4a35; position:relative; z-index:2; }
+
+        /* ── RIGHT PANEL ── */
+        .right { flex:1; background:linear-gradient(180deg, #0e1a12 0%, #0a1209 100%); padding:2.75rem; display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; }
+        .right::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%); animation:topLineGlow 3s ease-in-out infinite alternate; }
+        @keyframes topLineGlow { from{box-shadow:0 0 10px var(--gold),0 0 20px #c9a84c40;} to{box-shadow:0 0 25px var(--gold),0 0 50px #c9a84c80;} }
+        .right::after { content:''; position:absolute; top:-80px; right:-80px; width:220px; height:220px; border-radius:50%; background:radial-gradient(circle,#c9a84c06,transparent 70%); animation:cornerPulse 6s ease-in-out infinite alternate; }
+        @keyframes cornerPulse { from{transform:scale(1);} to{transform:scale(1.4);} }
+        .right-inner { position:relative; z-index:2; }
+        .form-heading { animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; margin-bottom:1.75rem; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(15px);} to{opacity:1;transform:translateY(0);} }
+        .form-title { font-family:var(--font-display); font-size:1.976rem; font-weight:700; color:var(--text); line-height:1.1; }
+        .form-title span { font-style:italic; background:linear-gradient(135deg, var(--gold2), var(--gold3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .form-sub { font-size:0.952rem; color:var(--muted); margin-top:0.25rem; }
+        .alert { border-radius:10px; padding:0.65rem 1rem; font-size:0.952rem; margin-bottom:1.25rem; animation:alertPop 0.3s ease both; }
+        @keyframes alertPop { from{opacity:0;transform:scale(0.97);} to{opacity:1;transform:scale(1);} }
+        .alert-error { background:#e74c3c12; border:1px solid #e74c3c35; color:var(--danger); }
+
+        /* ── FORM FIELDS ── */
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem 1.25rem; margin-bottom:1.25rem; animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.45s both; }
+        .form-grid .field-full { grid-column:1/-1; }
+        .field { position:relative; }
+        .field-label { display:block; font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.4rem; transition:color 0.2s; }
+        .field:focus-within .field-label { color:var(--gold); }
+        .field-input-wrap { position:relative; }
+        .field-icon { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); font-size:1.037rem; pointer-events:none; opacity:0.45; transition:opacity 0.2s; }
+        .field:focus-within .field-icon { opacity:1; }
+        .field-input, .field-select { width:100%; background:#080e0a; border:1px solid var(--border2); border-radius:11px; padding:0.75rem 0.9rem 0.75rem 2.5rem; color:var(--text); font-family:var(--font-sans); font-size:1.037rem; outline:none; transition:all 0.25s; }
+        .field-input::placeholder { color:#3a5040; }
+        .field-input:focus, .field-select:focus { border-color:var(--gold); background:#0a1209; box-shadow:0 0 0 3px #c9a84c15, 0 4px 15px rgba(0,0,0,0.3); }
+        .field-line { position:absolute; bottom:0; left:10%; right:10%; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); transform:scaleX(0); transition:transform 0.3s ease; }
+        .field:focus-within .field-line { transform:scaleX(1); }
+
+        /* ── ROLE SELECTOR ── */
+        .role-section { margin-bottom:1.5rem; animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.55s both; }
+        .role-section-label { font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.75rem; }
+        .role-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.6rem; }
+        .role-opt { display:none; }
+        .role-lbl { display:flex; flex-direction:column; align-items:center; gap:0.3rem; padding:0.75rem 0.4rem; border-radius:11px; border:1px solid var(--border2); background:#080e0a; cursor:pointer; transition:all 0.2s; text-align:center; }
+        .role-lbl:hover { border-color:#c9a84c30; background:#0d150f; }
+        .role-opt:checked + .role-lbl { border-color:var(--gold); background:linear-gradient(135deg,#c9a84c0d,#1a4a3015); box-shadow:0 0 0 1px #c9a84c20, 0 4px 15px rgba(201,168,76,0.08); }
+        .re { font-size:1.188rem; }
+        .rn { font-size:0.854rem; font-weight:500; color:var(--text2); }
+        .rd { font-size:0.82rem; color:var(--muted); }
+        .role-opt:checked + .role-lbl .rn { color:var(--gold2); }
+
+        /* ── TERMS & CONDITIONS MODAL ── */
+        /* Appears when user clicks Register — must scroll and accept to proceed */
+        .tc-overlay { display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:1rem; }
+        .tc-overlay.active { display:flex; }
+        .tc-modal { background:#0d1a12; border:1px solid #2a3e30; border-radius:20px; width:560px; max-width:95vw; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 40px 80px rgba(0,0,0,0.8), 0 0 0 1px #c9a84c15; animation:modalIn 0.3s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes modalIn { from{opacity:0;transform:scale(0.95) translateY(20px);} to{opacity:1;transform:scale(1) translateY(0);} }
+        .tc-header { padding:1.5rem 1.75rem 1rem; border-bottom:1px solid #1e2e27; flex-shrink:0; }
+        .tc-role-badge { display:inline-flex; align-items:center; gap:.4rem; background:#c9a84c12; border:1px solid #c9a84c25; color:var(--gold); border-radius:20px; padding:.2rem .75rem; font-size:0.854rem; font-weight:600; margin-bottom:.75rem; }
+        .tc-title { font-family:var(--font-display); font-size:1.456rem; font-weight:700; color:var(--text); }
+        .tc-sub { font-size:0.915rem; color:var(--muted); margin-top:.25rem; }
+
+        /* Scrollable content area — user must scroll to read */
+        .tc-body { flex:1; overflow-y:auto; padding:1.25rem 1.75rem; font-size:1rem; color:var(--text2); line-height:1.7; }
+        .tc-body::-webkit-scrollbar { width:4px; }
+        .tc-body::-webkit-scrollbar-track { background:#0a1209; }
+        .tc-body::-webkit-scrollbar-thumb { background:#2a3e30; border-radius:4px; }
+        .tc-section { margin-bottom:1.25rem; }
+        .tc-section h4 { color:var(--gold2); font-size:1rem; font-weight:600; margin-bottom:.4rem; }
+        .tc-section p { color:var(--text2); margin-bottom:.4rem; }
+        .tc-section ul { padding-left:1.25rem; }
+        .tc-section ul li { margin-bottom:.3rem; }
+        .tc-highlight { background:#c9a84c10; border:1px solid #c9a84c25; border-radius:8px; padding:.6rem .9rem; margin:.75rem 0; font-size:0.952rem; color:var(--gold); }
+
+        /* Footer with checkbox and buttons */
+        .tc-footer { padding:1rem 1.75rem 1.5rem; border-top:1px solid #1e2e27; flex-shrink:0; }
+        .tc-agree-row { display:flex; align-items:center; gap:.6rem; margin-bottom:1rem; cursor:pointer; }
+        .tc-agree-row input[type=checkbox] { width:16px; height:16px; accent-color:var(--gold); cursor:pointer; }
+        .tc-agree-label { font-size:0.952rem; color:var(--text2); }
+        .tc-agree-label span { color:var(--gold); }
+        .tc-btn-row { display:flex; gap:.75rem; }
+        /* Decline button — grey, closes modal without registering */
+        .tc-decline { flex:1; padding:.7rem; border-radius:9px; border:1px solid #2a3e30; background:transparent; color:var(--muted); font-family:var(--font-sans); font-size:1rem; cursor:pointer; transition:all .2s; }
+        .tc-decline:hover { border-color:#e74c3c50; color:#e74c3c; }
+        /* Accept button — disabled until checkbox is checked */
+        .tc-accept { flex:2; padding:.7rem; border-radius:9px; border:1px solid #2d7a5060; background:linear-gradient(135deg, #1a4a30, #2d7a50); color:var(--gold2); font-family:var(--font-sans); font-size:1rem; font-weight:600; cursor:pointer; transition:all .2s; opacity:.4; pointer-events:none; }
+        .tc-accept.enabled { opacity:1; pointer-events:all; }
+        .tc-accept.enabled:hover { box-shadow:0 4px 20px rgba(45,122,80,0.4); }
+
+        /* Scroll indicator shown until user scrolls to bottom */
+        .tc-scroll-hint { text-align:center; font-size:0.854rem; color:var(--muted); margin-bottom:.75rem; animation:bounce 2s infinite; }
+        @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+
+        /* ── SUBMIT BUTTON ── */
+        .submit-btn { width:100%; position:relative; background:linear-gradient(135deg, #1a4a30, #2d7a50, #1a4a30); background-size:200% 200%; border:1px solid #2d7a5060; border-radius:12px; padding:0.9rem; color:var(--gold2); font-family:var(--font-sans); font-size:1.074rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; overflow:hidden; transition:all 0.3s; animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.65s both, btnBgMove 4s ease-in-out infinite; }
+        @keyframes btnBgMove { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
+        .submit-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, #ffffff08 50%, transparent); transform:translateX(-100%); transition:transform 0.5s ease; }
+        .submit-btn:hover::before { transform:translateX(100%); }
+        .submit-btn:hover { border-color:var(--gold); box-shadow:0 8px 30px rgba(45,122,80,0.4), 0 0 0 1px #c9a84c30; transform:translateY(-2px); color:var(--gold3); }
+        .btn-arrow { display:inline-block; margin-left:0.5rem; transition:transform 0.3s; }
+        .submit-btn:hover .btn-arrow { transform:translateX(4px); }
+        .form-footer { text-align:center; margin-top:1.25rem; font-size:0.952rem; color:var(--muted); animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.75s both; }
+        .form-footer a { color:var(--gold); text-decoration:none; font-weight:500; }
+        .form-footer a:hover { text-decoration:underline; }
+    </style>
+</head>
+<body>
+
+<!-- ── ANIMATED BACKGROUND ── -->
+<div class="bg-scene">
+    <div class="bg-gradient"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="grid-lines"></div>
+    <div class="particles" id="particles"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TERMS & CONDITIONS MODAL
+     Shows different content based on selected role
+     User must scroll and check agreement to proceed
+══════════════════════════════════════════════ -->
+<div class="tc-overlay" id="tcOverlay">
+    <div class="tc-modal">
+        <div class="tc-header">
+            <!-- Role badge updates dynamically via JS based on selected role -->
+            <div class="tc-role-badge" id="tcRoleBadge">🌾 Farmer Terms</div>
+            <div class="tc-title">Terms &amp; Conditions</div>
+            <div class="tc-sub">Please read and accept before creating your account</div>
+        </div>
+
+        <!-- Scrollable T&C content — changes per role -->
+        <div class="tc-body" id="tcBody">
+            <!-- Content injected by JavaScript based on role selection -->
+        </div>
+
+        <div class="tc-footer">
+            <!-- Scroll hint shown until user reaches bottom -->
+            <div class="tc-scroll-hint" id="tcScrollHint">↓ Scroll to read all terms</div>
+
+            <!-- Agreement checkbox — must be checked to enable accept button -->
+            <label class="tc-agree-row">
+                <input type="checkbox" id="tcCheckbox" onchange="toggleAccept()">
+                <span class="tc-agree-label">
+                    I have read and agree to the <span>Aura Ceylon Terms &amp; Conditions</span>
+                    and <span>Privacy Policy</span>
+                </span>
+            </label>
+            <div class="tc-btn-row">
+                <!-- Decline: closes modal, user stays on register page -->
+                <button class="tc-decline" onclick="closeTnC()">Decline</button>
+                <!-- Accept: enabled only after checkbox checked, submits the form -->
+                <button class="tc-accept" id="tcAcceptBtn" onclick="submitForm()">
+                    Accept &amp; Create Account →
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN REGISTER PAGE
+══════════════════════════════════════════════ -->
+<div class="page">
+
+    <!-- LEFT BRANDING PANEL -->
+    <div class="left">
+        <div class="left-bg"></div>
+        <div class="left-shine"></div>
+        <div class="left-content">
+            <div class="brand-wrap">
+                <div class="brand-icon-wrap">
+                    <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon Logo"
+                         style="width:80px;height:auto;border-radius:12px;display:block;margin-bottom:1rem;">
+                    <div class="brand-ring"></div>
+                    <div class="brand-ring2"></div>
+                </div>
+                <div class="brand-name">Aura Ceylon</div>
+                <div class="brand-tagline">Join Sri Lanka's premium traceable spice marketplace.</div>
+                <div class="left-divider"></div>
+            </div>
+            <div class="roles-label">Who can join?</div>
+            <div class="role-cards">
+                <div class="role-card">
+                    <div class="rc-icon">🛒</div>
+                    <div class="rc-info">
+                        <div class="rc-name">Customer</div>
+                        <div class="rc-desc">Buy verified retail spices online</div>
+                    </div>
+                </div>
+                <div class="role-card">
+                    <div class="rc-icon">🚢</div>
+                    <div class="rc-info">
+                        <div class="rc-name">Bulk Buyer</div>
+                        <div class="rc-desc">Submit large B2B export orders</div>
+                    </div>
+                </div>
+                <div class="role-card">
+                    <div class="rc-icon">🌾</div>
+                    <div class="rc-info">
+                        <div class="rc-name">Farmer</div>
+                        <div class="rc-desc">Supply spices &amp; earn 85% revenue</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="left-footer">© 2026 Aura Ceylon · All rights reserved</div>
+    </div>
+
+    <!-- RIGHT FORM PANEL -->
+    <div class="right">
+        <div class="right-inner">
+            <div class="form-heading">
+                <div class="form-title">Create an <span>account</span></div>
+                <div class="form-sub">Join Aura Ceylon — it's free</div>
+            </div>
+
+            <!-- Error message from server e.g. email already exists -->
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <!-- The actual form — submitted programmatically after T&C acceptance -->
+            <form method="post" th:action="@{/register}" id="registerForm">
+
+                <div class="form-grid">
+                    <div class="field field-full">
+                        <label class="field-label">Full Name</label>
+                        <div class="field-input-wrap">
+                            <span class="field-icon">👤</span>
+                            <input class="field-input" type="text" name="fullName"
+                                   placeholder="e.g. Kamal Perera" required>
+                            <div class="field-line"></div>
+                        </div>
+                    </div>
+                    <div class="field field-full">
+                        <label class="field-label">Email Address</label>
+                        <div class="field-input-wrap">
+                            <span class="field-icon">✉</span>
+                            <input class="field-input" type="email" name="email"
+                                   placeholder="you@example.com" required>
+                            <div class="field-line"></div>
+                        </div>
+                    </div>
+                    <div class="field field-full">
+                        <label class="field-label">Password</label>
+                        <div class="field-input-wrap">
+                            <span class="field-icon">🔒</span>
+                            <input class="field-input" type="password" name="password"
+                                   placeholder="Min. 6 characters" minlength="6" required>
+                            <div class="field-line"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROLE SELECTOR — 3 roles shown (Admin blocked by server anyway) -->
+                <div class="role-section">
+                    <div class="role-section-label">I am joining as —</div>
+                    <div class="role-grid">
+                        <div>
+                            <input class="role-opt" type="radio" name="role"
+                                   id="rC" value="CUSTOMER" checked>
+                            <label class="role-lbl" for="rC">
+                                <span class="re">🛒</span>
+                                <span class="rn">Customer</span>
+                                <span class="rd">Retail Buyer</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input class="role-opt" type="radio" name="role"
+                                   id="rB" value="BULK_BUYER">
+                            <label class="role-lbl" for="rB">
+                                <span class="re">🚢</span>
+                                <span class="rn">Bulk Buyer</span>
+                                <span class="rd">B2B Export</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input class="role-opt" type="radio" name="role"
+                                   id="rF" value="FARMER">
+                            <label class="role-lbl" for="rF">
+                                <span class="re">🌾</span>
+                                <span class="rn">Farmer</span>
+                                <span class="rd">Supply Spices</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Register button — triggers T&C modal instead of submitting directly -->
+                <button class="submit-btn" type="button" onclick="showTnC()">
+                    Review Terms &amp; Register <span class="btn-arrow">→</span>
+                </button>
+
+            </form>
+
+            <div class="form-footer">
+                Already have an account? <a th:href="@{/login}">Sign in →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── TERMS & CONDITIONS CONTENT per role ──
+    // Each role gets different T&C relevant to what they do on the platform
+    const tcContent = {
+
+        // Farmer T&C — most important, covers the 15% commission
+        FARMER: {
+            badge: '🌾 Farmer Terms',
+            sections: [
+                {
+                    title: '1. Platform Commission',
+                    content: `Aura Ceylon charges a <strong style="color:#e8c96a">15% commission</strong> on the total value of every approved product supply. This is deducted automatically — you receive <strong style="color:#4caf82">85% of your supply value</strong> as your earnings. This commission covers platform maintenance, payment processing, QR traceability infrastructure, and admin verification services.`,
+                    highlight: 'Traditional middlemen take 30–40%. Aura Ceylon takes only 15% — maximising your earnings while connecting you directly to buyers.'
+                },
+                {
+                    title: '2. Product Quality Standards',
+                    content: 'All spice products submitted must be genuine, accurately described, and free from adulteration. False descriptions, incorrect quantities, or misrepresented products will result in immediate account suspension.'
+                },
+                {
+                    title: '3. Document Requirements',
+                    content: 'You agree to upload accurate harvest certificates and lab results when available. Falsified documents will result in permanent account termination and potential legal action.'
+                },
+                {
+                    title: '4. QR Code & Traceability',
+                    content: 'Upon registration, you receive a permanent unique QR code. This QR links to your public farmer profile which is visible to all buyers worldwide. You are responsible for the accuracy of information on your profile.'
+                },
+                {
+                    title: '5. Admin Approval Process',
+                    content: 'Your farmer profile and each product submission must be approved by Aura Ceylon admin before appearing in the shop. Approval is not guaranteed and may be revoked if quality standards are not maintained.'
+                },
+                {
+                    title: '6. Account Responsibility',
+                    content: 'You are responsible for keeping your login credentials secure. Any activity under your account is your responsibility. Report suspicious activity immediately to admin.'
+                }
+            ]
+        },
+
+        // Customer T&C — covers purchases, refunds, QR authenticity
+        CUSTOMER: {
+            badge: '🛒 Customer Terms',
+            sections: [
+                {
+                    title: '1. Purchase Agreement',
+                    content: 'By placing an order on Aura Ceylon, you agree to pay the listed price. All prices are in Sri Lankan Rupees (LKR) unless stated otherwise. Orders are confirmed once payment is processed.'
+                },
+                {
+                    title: '2. Product Authenticity',
+                    content: 'Every product on Aura Ceylon is traceable via QR code to its verified source farmer. While we verify farmer identities and product submissions, Aura Ceylon does not directly handle, pack, or ship products. Quality responsibility lies with the respective farmer.'
+                },
+                {
+                    title: '3. Payment & Simulated Transactions',
+                    content: 'This platform uses a simulated payment system for demonstration purposes. Do not enter real card details. All transactions shown are for system demonstration only.'
+                },
+                {
+                    title: '4. Privacy & Data',
+                    content: 'Your name, email, and order details are stored securely. We do not sell your personal data to third parties. Data is used solely to process your orders and improve the platform.'
+                },
+                {
+                    title: '5. Account Usage',
+                    content: 'Your customer account is for personal use only. You agree not to use the platform for fraudulent purchases or to misrepresent your identity.'
+                }
+            ]
+        },
+
+        // Bulk Buyer T&C — covers B2B export orders and minimum quantities
+        BULK_BUYER: {
+            badge: '🚢 Bulk Buyer Terms',
+            sections: [
+                {
+                    title: '1. B2B Order Requirements',
+                    content: 'Bulk orders are for commercial export and wholesale purposes only. Minimum order quantities apply and are specified per product. Aura Ceylon reserves the right to reject bulk requests that do not meet minimum thresholds.'
+                },
+                {
+                    title: '2. Pricing & Quotation',
+                    content: 'Bulk order pricing is subject to admin review and final quotation. Listed prices are indicative. Final pricing depends on quantity, destination country, and current supply availability.'
+                },
+                {
+                    title: '3. Export Documentation',
+                    content: 'You agree to provide accurate import licence details and company registration documents when required. Aura Ceylon provides supply chain documentation via QR traceability to assist with export compliance.'
+                },
+                {
+                    title: '4. Payment Terms',
+                    content: 'Bulk order payments are processed after admin approval and final quotation acceptance. Aura Ceylon does not process real financial transactions — all payments shown are simulated for demonstration.'
+                },
+                {
+                    title: '5. Supply Availability',
+                    content: 'Bulk order fulfilment is subject to farmer supply availability. Aura Ceylon cannot guarantee stock levels and reserves the right to partially fulfil or cancel orders if supply is insufficient.'
+                },
+                {
+                    title: '6. Data & Confidentiality',
+                    content: 'Your company information and order details are stored securely. Business-sensitive data is not shared with third parties without your consent.'
+                }
+            ]
+        }
+    };
+
+    // ── Get currently selected role from radio buttons ──
+    function getSelectedRole() {
+        const checked = document.querySelector('input[name="role"]:checked');
+        return checked ? checked.value : 'CUSTOMER';
+    }
+
+    // ── Show T&C modal with content for the selected role ──
+    function showTnC() {
+        // Validate form fields first before showing modal
+        const form = document.getElementById('registerForm');
+        const inputs = form.querySelectorAll('input[required]');
+        for (let input of inputs) {
+            if (!input.value.trim()) {
+                input.focus();
+                return;
+            }
+        }
+
+        const role = getSelectedRole();
+        const tc = tcContent[role];
+
+        // Update badge text
+        document.getElementById('tcRoleBadge').textContent = tc.badge;
+
+        // Build T&C HTML content
+        let html = '';
+        tc.sections.forEach(section => {
+            html += `<div class="tc-section">
+                <h4>${section.title}</h4>
+                <p>${section.content}</p>
+                ${section.highlight ? `<div class="tc-highlight">💡 ${section.highlight}</div>` : ''}
+            </div>`;
+        });
+
+        // Add common footer to all T&C
+        html += `<div class="tc-section">
+            <h4>General Terms</h4>
+            <p>Aura Ceylon reserves the right to update these terms at any time. Continued use of the platform constitutes acceptance of updated terms. These terms are governed by the laws of Sri Lanka.</p>
+        </div>`;
+
+        document.getElementById('tcBody').innerHTML = html;
+
+        // Reset checkbox and accept button state
+        document.getElementById('tcCheckbox').checked = false;
+        document.getElementById('tcAcceptBtn').classList.remove('enabled');
+        document.getElementById('tcScrollHint').style.display = 'block';
+
+        // Show the modal
+        document.getElementById('tcOverlay').classList.add('active');
+
+        // Watch for scroll to bottom — hides scroll hint when user reaches bottom
+        const body = document.getElementById('tcBody');
+        body.addEventListener('scroll', function() {
+            if (body.scrollTop + body.clientHeight >= body.scrollHeight - 20) {
+                document.getElementById('tcScrollHint').style.display = 'none';
+            }
+        });
+    }
+
+    // ── Close T&C modal without registering ──
+    function closeTnC() {
+        document.getElementById('tcOverlay').classList.remove('active');
+        document.getElementById('tcCheckbox').checked = false;
+        document.getElementById('tcAcceptBtn').classList.remove('enabled');
+    }
+
+    // ── Enable/disable accept button based on checkbox state ──
+    function toggleAccept() {
+        const checked = document.getElementById('tcCheckbox').checked;
+        const btn = document.getElementById('tcAcceptBtn');
+        if (checked) {
+            btn.classList.add('enabled');
+        } else {
+            btn.classList.remove('enabled');
+        }
+    }
+
+    // ── Submit the form after accepting T&C ──
+    function submitForm() {
+        if (!document.getElementById('tcCheckbox').checked) return;
+        closeTnC();
+        // Submit the actual registration form
+        document.getElementById('registerForm').submit();
+    }
+
+    // ── Generate floating background particles ──
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+            left:${Math.random()*100}%;
+            bottom:${Math.random()*20}%;
+            width:${Math.random()*3+1}px;
+            height:${Math.random()*3+1}px;
+            animation-duration:${Math.random()*7+5}s;
+            animation-delay:${Math.random()*12}s;
+        `;
+        container.appendChild(p);
+    }
+</script>
+
+</body>
+</html>

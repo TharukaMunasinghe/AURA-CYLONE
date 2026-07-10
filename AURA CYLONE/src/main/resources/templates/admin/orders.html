@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Customer Orders</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;display:flex;}
+        .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0a1a0f,#0e1a12);border-right:1px solid var(--border2);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+        .sidebar-brand{padding:1.5rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;}
+        .brand-logo{width:38px;height:38px;border-radius:10px;overflow:hidden;border:1px solid var(--gold-dim);flex-shrink:0;}
+        .brand-logo img{width:100%;height:100%;object-fit:cover;}
+        .brand-name{font-family:var(--font-display);font-size:1.134rem;font-weight:700;color:var(--gold2);}
+        .brand-role{font-size:0.82rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.15rem;}
+        .sidebar-nav{flex:1;padding:1rem 0;}
+        .nav-section-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;padding:0.75rem 1.25rem 0.4rem;}
+        .nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.6rem 1.25rem;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:1rem;}
+        .nav-item:hover{background:#ffffff05;color:var(--text2);}
+        .nav-item.active{background:linear-gradient(90deg,#c9a84c12,transparent);color:var(--gold2);border-left-color:var(--gold);}
+        .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);}
+        .logout-btn{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0.85rem;background:#e74c3c12;border:1px solid #e74c3c25;border-radius:8px;color:#e74c3c;font-size:0.952rem;text-decoration:none;}
+        .main{margin-left:var(--sidebar-w);flex:1;}
+        .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.75rem;position:sticky;top:0;z-index:50;}
+        .topbar-title{font-family:var(--font-display);font-size:1.242rem;font-weight:600;}
+        .page-content{padding:1.75rem;}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+        .stat-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.25rem;position:relative;overflow:hidden;}
+        .stat-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;}
+        .stat-value{font-family:var(--font-display);font-size:1.976rem;font-weight:700;color:var(--gold2);line-height:1;}
+        .panel{background:var(--surface);border:1px solid var(--border2);border-radius:14px;overflow:hidden;}
+        .panel-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);}
+        .panel-title{font-size:1rem;font-weight:600;color:var(--text2);}
+        .data-table{width:100%;border-collapse:collapse;}
+        .data-table th{padding:0.6rem 1.25rem;font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;text-align:left;background:var(--surface2);border-bottom:1px solid var(--border);}
+        .data-table td{padding:0.85rem 1.25rem;font-size:1rem;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:top;}
+        .data-table tr:last-child td{border-bottom:none;}
+        .badge{display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.82rem;font-weight:600;}
+        .badge-pending{background:#c9a84c15;color:var(--gold2);border:1px solid #c9a84c30;}
+        .badge-confirmed{background:#3498db15;color:#5dade2;border:1px solid #3498db30;}
+        .badge-delivered{background:#27ae6015;color:var(--green-light);border:1px solid #27ae6030;}
+        .badge-cancelled{background:#e74c3c15;color:#e74c3c;border:1px solid #e74c3c30;}
+        .item-line{font-size:0.952rem;color:var(--text2);margin-bottom:0.25rem;}
+        .order-id{font-family:monospace;font-size:0.952rem;color:var(--gold2);}
+        .empty{padding:4rem 2rem;text-align:center;}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon" onerror="this.style.display='none'">
+        </div>
+        <div>
+            <div class="brand-name">Aura Ceylon</div>
+            <div class="brand-role">Admin Portal</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+        <a class="nav-item" th:href="@{/admin/bulk-orders}"><span>🏢</span> Bulk Orders</a>
+        <a class="nav-item active" th:href="@{/admin/orders}"><span>🛒</span> Customer Orders</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Customer Orders</div>
+    </header>
+
+    <div class="page-content">
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value" th:text="${#lists.size(orders)}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value" th:text="${pendingCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value" th:text="'LKR ' + ${totalRevenue}">LKR 0</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🛒 All Orders</div>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(orders)}">
+                <div style="font-size:2.6rem;opacity:0.3;">🛒</div>
+                <p style="color:var(--muted);margin-top:0.5rem;">No customer orders placed yet.</p>
+            </div>
+
+            <table class="data-table" th:if="${!#lists.isEmpty(orders)}">
+                <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Placed</th>
+                    <th>Update</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td>
+                        <div class="order-id" th:text="'#' + ${o.id}">#1</div>
+                        <div style="font-size:0.854rem;color:var(--muted);"
+                             th:text="${o.transactionId}">TXN</div>
+                    </td>
+                    <td>
+                        <div style="color:var(--text);font-weight:500;"
+                             th:text="${o.customer.fullName}">Customer</div>
+                        <div style="font-size:0.878rem;color:var(--muted);"
+                             th:text="${o.customer.email}">email</div>
+                    </td>
+                    <td>
+                        <div th:each="it : ${o.items}" class="item-line">
+                            <span th:text="${it.quantity} + ' × ' + ${it.batch.submission.spiceName} + ' (' + ${it.sizeLabel} + ')'">item</span>
+                        </div>
+                    </td>
+                    <td style="font-weight:600;color:var(--gold2);"
+                        th:text="'LKR ' + ${o.totalAmount}">LKR 0</td>
+                    <td>
+                        <span th:if="${o.status.name() == 'PENDING'}"   class="badge badge-pending">⏳ Pending</span>
+                        <span th:if="${o.status.name() == 'CONFIRMED'}" class="badge badge-confirmed">✓ Confirmed</span>
+                        <span th:if="${o.status.name() == 'PROCESSING'}" class="badge badge-confirmed">🔄 Processing</span>
+                        <span th:if="${o.status.name() == 'SHIPPED'}"   class="badge badge-confirmed">🚚 Shipped</span>
+                        <span th:if="${o.status.name() == 'DELIVERED'}" class="badge badge-delivered">✓ Delivered</span>
+                        <span th:if="${o.status.name() == 'CANCELLED'}" class="badge badge-cancelled">✗ Cancelled</span>
+                    </td>
+                    <td th:text="${o.createdAt != null ? #temporals.format(o.createdAt, 'dd MMM yyyy') : '—'}">—</td>
+                    <td>
+                        <form th:action="@{'/admin/orders/' + ${o.id} + '/status'}" method="post"
+                              style="display:flex; gap:.3rem; align-items:center;">
+                            <select name="status"
+                                    style="background:var(--surface3); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:.3rem .45rem; font-family:inherit; font-size:0.903rem;">
+                                <option value="PENDING"    th:selected="${o.status.name() == 'PENDING'}">Pending</option>
+                                <option value="CONFIRMED"  th:selected="${o.status.name() == 'CONFIRMED'}">Confirmed</option>
+                                <option value="PROCESSING" th:selected="${o.status.name() == 'PROCESSING'}">Processing</option>
+                                <option value="SHIPPED"    th:selected="${o.status.name() == 'SHIPPED'}">Shipped</option>
+                                <option value="DELIVERED"  th:selected="${o.status.name() == 'DELIVERED'}">Delivered</option>
+                                <option value="CANCELLED"  th:selected="${o.status.name() == 'CANCELLED'}">Cancelled</option>
+                            </select>
+                            <button type="submit"
+                                    style="background:var(--gold); color:#1a1208; border:none; border-radius:6px; padding:.3rem .65rem; font-size:0.854rem; font-weight:600; cursor:pointer;">
+                                Save
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

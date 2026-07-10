@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Admin Dashboard</title>
+    <link rel="icon" type="image/jpeg" th:href="@{/images/Aura_ceylon_logo.jpg}">
+    <link rel="apple-touch-icon" th:href="@{/images/Aura_ceylon_logo.jpg}">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;display:flex;}
+        .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0a1a0f,#0e1a12);border-right:1px solid var(--border2);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+        .sidebar-brand{padding:1.5rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;}
+        .brand-logo{width:38px;height:38px;border-radius:10px;overflow:hidden;border:1px solid var(--gold-dim);flex-shrink:0;}
+        .brand-logo img{width:100%;height:100%;object-fit:cover;}
+        .brand-name{font-family:var(--font-display);font-size:1.134rem;font-weight:700;color:var(--gold2);line-height:1;}
+        .brand-role{font-size:0.82rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.15rem;}
+        .sidebar-nav{flex:1;padding:1rem 0;}
+        .nav-section-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;padding:0.75rem 1.25rem 0.4rem;}
+        .nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.6rem 1.25rem;transition:all 0.2s;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:1rem;}
+        .nav-item:hover{background:#ffffff05;color:var(--text2);border-left-color:var(--border2);}
+        .nav-item.active{background:linear-gradient(90deg,#c9a84c12,transparent);color:var(--gold2);border-left-color:var(--gold);}
+        .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);}
+        .logout-btn{display:flex;align-items:center;gap:0.6rem;width:100%;padding:0.6rem 0.85rem;background:#e74c3c12;border:1px solid #e74c3c25;border-radius:8px;color:#e74c3c;font-family:var(--font-sans);font-size:0.952rem;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+        .logout-btn:hover{background:#e74c3c20;}
+        .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+        .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.75rem;gap:1rem;position:sticky;top:0;z-index:50;}
+        .topbar-title{font-family:var(--font-display);font-size:1.242rem;font-weight:600;color:var(--text);}
+        .admin-profile{display:flex;align-items:center;gap:0.6rem;padding:0.3rem 0.75rem;background:var(--surface3);border:1px solid var(--border2);border-radius:8px;margin-left:auto;}
+        .profile-avatar{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--green2),var(--green3));display:flex;align-items:center;justify-content:center;font-size:0.854rem;font-weight:600;color:var(--gold2);}
+        .profile-name{font-size:0.952rem;color:var(--text2);}
+        .page-content{padding:1.75rem;flex:1;}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;animation:fadeUp 0.5s ease 0.1s both;}
+        .stat-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.25rem;position:relative;overflow:hidden;transition:all 0.3s;}
+        .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.3s;}
+        .stat-card:hover{border-color:var(--gold-dim);transform:translateY(-2px);}
+        .stat-card:hover::before{opacity:1;}
+        .stat-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;}
+        .stat-value{font-family:var(--font-display);font-size:1.976rem;font-weight:700;color:var(--gold2);line-height:1;margin-bottom:0.4rem;}
+        .stat-sub{font-size:0.878rem;color:var(--muted);}
+        .stat-icon{position:absolute;top:1rem;right:1rem;font-size:1.56rem;opacity:0.15;}
+        .dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;animation:fadeUp 0.5s ease 0.2s both;}
+        .panel{background:var(--surface);border:1px solid var(--border2);border-radius:14px;overflow:hidden;}
+        .panel-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+        .panel-title{font-size:1rem;font-weight:600;color:var(--text2);}
+        .panel-action{font-size:0.878rem;color:var(--gold);cursor:pointer;background:none;border:none;font-family:var(--font-sans);text-decoration:none;}
+        .panel-action:hover{text-decoration:underline;}
+        .data-table{width:100%;border-collapse:collapse;}
+        .data-table th{padding:0.6rem 1.25rem;font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;text-align:left;background:var(--surface2);border-bottom:1px solid var(--border);}
+        .data-table td{padding:0.75rem 1.25rem;font-size:0.976rem;color:var(--text2);border-bottom:1px solid var(--border);}
+        .data-table tr:last-child td{border-bottom:none;}
+        .data-table tr:hover td{background:#ffffff03;}
+        .badge{display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.82rem;font-weight:600;}
+        .badge-green{background:#27ae6015;color:var(--green-light);border:1px solid #27ae6030;}
+        .badge-gold{background:#c9a84c15;color:var(--gold2);border:1px solid #c9a84c30;}
+        .badge-red{background:#e74c3c15;color:#e74c3c;border:1px solid #e74c3c30;}
+        .badge-muted{background:#ffffff08;color:var(--muted);border:1px solid var(--border2);}
+        .badge-admin{background:#c9a84c20;color:var(--gold2);border:1px solid #c9a84c30;}
+        .badge-farmer{background:#27ae6020;color:#4caf7d;border:1px solid #27ae6030;}
+        .badge-customer{background:#3498db20;color:#5dade2;border:1px solid #3498db30;}
+        .badge-bulk_buyer{background:#9b59b620;color:#bb8fce;border:1px solid #9b59b630;}
+        .user-cell{display:flex;align-items:center;gap:0.65rem;}
+        .user-avatar{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--green2),var(--green3));display:flex;align-items:center;justify-content:center;font-size:0.915rem;font-weight:600;color:var(--gold2);flex-shrink:0;border:1px solid #c9a84c20;}
+        .user-name{font-size:0.976rem;font-weight:500;color:var(--text);}
+        .user-email{font-size:0.83rem;color:var(--muted);}
+        .empty-panel{padding:3rem;text-align:center;}
+        .empty-icon{font-size:2.08rem;opacity:0.25;margin-bottom:0.75rem;}
+        .empty-text{font-size:0.976rem;color:var(--muted);}
+        .quick-link{display:flex;align-items:center;gap:0.85rem;padding:0.9rem 1rem;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;text-decoration:none;color:var(--text2);font-size:1rem;transition:all 0.2s;margin-bottom:0.75rem;}
+        .quick-link:hover{border-color:var(--gold-dim);background:var(--surface3);}
+        .quick-link-icon{font-size:1.296rem;}
+        .quick-link-label{font-weight:500;color:var(--text);font-size:1rem;}
+        .quick-link-desc{font-size:0.854rem;color:var(--muted);}
+        .quick-link-arrow{margin-left:auto;color:var(--muted);}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon">
+        </div>
+        <div>
+            <div class="brand-name">Aura Ceylon</div>
+            <div class="brand-role">Admin Portal</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item active" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+        <a class="nav-item" th:href="@{/admin/bulk-orders}"><span>🏢</span> Bulk Orders</a>
+        <div class="nav-section-label">Quality Support</div>
+        <a class="nav-item" th:href="@{/admin/complaints}"><span>📩</span> Complaints</a>
+        <a class="nav-item" th:href="@{/admin/recalls}"><span>⚠️</span> Product Notices</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" th:href="@{/notifications}" style="position:relative;">
+            <span>🔔</span> Notifications
+            <span th:if="${notifUnread > 0}"
+                  th:text="${notifUnread}"
+                  style="margin-left:auto;background:#e05555;color:#fff;font-size:0.82rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;">0</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Dashboard Overview</div>
+        <div class="admin-profile">
+            <div class="profile-avatar">AD</div>
+            <span class="profile-name">Admin</span>
+        </div>
+    </header>
+
+    <div class="page-content">
+
+        <!-- REAL STATS from database -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" th:text="${totalUsers}">0</div>
+                <div class="stat-sub">Registered accounts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌾</div>
+                <div class="stat-label">Farmers</div>
+                <div class="stat-value" th:text="${totalFarmers}">0</div>
+                <div class="stat-sub">Farmer accounts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛒</div>
+                <div class="stat-label">Customers</div>
+                <div class="stat-value" th:text="${totalCustomers}">0</div>
+                <div class="stat-sub">Retail + bulk buyers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⛔</div>
+                <div class="stat-label">Inactive Users</div>
+                <div class="stat-value" th:text="${inactiveUsers}">0</div>
+                <div class="stat-sub">Deactivated accounts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📩</div>
+                <div class="stat-label">Complaints</div>
+                <div class="stat-value" th:text="${totalComplaints}">0</div>
+                <div class="stat-sub"><span th:text="${pendingComplaints}">0</span> pending triage</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-label">Active Notices</div>
+                <div class="stat-value" th:text="${activeRecalls}">0</div>
+                <div class="stat-sub">Recalls / product issues</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- RECENT USERS — real from DB -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">👥 Recent Users</div>
+                    <a class="panel-action" th:href="@{/admin/users}">View All →</a>
+                </div>
+                <div class="empty-panel" th:if="${#lists.isEmpty(recentUsers)}">
+                    <div class="empty-icon">👥</div>
+                    <div class="empty-text">No users registered yet.<br>Register a test account to see it here.</div>
+                </div>
+                <table class="data-table" th:if="${!#lists.isEmpty(recentUsers)}">
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${recentUsers}">
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar" th:text="${#strings.substring(user.fullName,0,1)}">A</div>
+                                <div>
+                                    <div class="user-name"  th:text="${user.fullName}">Name</div>
+                                    <div class="user-email" th:text="${user.email}">email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                                <span th:class="${'badge badge-' + #strings.toLowerCase(user.role)}"
+                                      th:text="${user.role}">ROLE</span>
+                        </td>
+                        <td>
+                            <span th:if="${user.isActive}"  class="badge badge-green">Active</span>
+                            <span th:unless="${user.isActive}" class="badge badge-red">Inactive</span>
+                        </td>
+                        <td th:text="${user.createdAt != null ? #temporals.format(user.createdAt,'dd MMM yyyy') : '—'}">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">⚡ Quick Actions</div>
+                </div>
+                <div style="padding:1.25rem;">
+                    <a class="quick-link" th:href="@{/admin/users}">
+                        <span class="quick-link-icon">👥</span>
+                        <div><div class="quick-link-label">Manage Users</div><div class="quick-link-desc">Activate, deactivate or delete accounts</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/advertisements}">
+                        <span class="quick-link-icon">📢</span>
+                        <div><div class="quick-link-label">Review Advertisements</div><div class="quick-link-desc">Approve or reject ad submissions</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/farmers}">
+                        <span class="quick-link-icon">🌾</span>
+                        <div><div class="quick-link-label">Farmer Management</div><div class="quick-link-desc">View farmer profiles and supplies</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/products}">
+                        <span class="quick-link-icon">🌿</span>
+                        <div><div class="quick-link-label">Product Inventory</div><div class="quick-link-desc">Add and manage spice products</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/batches/create}">
+                        <span class="quick-link-icon">📦</span>
+                        <div><div class="quick-link-label">Create New Batch</div><div class="quick-link-desc">Process approved supply into a batch with QR</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/complaints}">
+                        <span class="quick-link-icon">📩</span>
+                        <div><div class="quick-link-label">Quality Complaints</div><div class="quick-link-desc">Triage and respond to customer complaints</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/recalls}">
+                        <span class="quick-link-icon">⚠️</span>
+                        <div><div class="quick-link-label">Product Issue Notices</div><div class="quick-link-desc">Post recall / warning banners on batches</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/batches}">
+                        <span class="quick-link-icon">🔍</span>
+                        <div><div class="quick-link-label">View All Batches</div><div class="quick-link-desc">Manage batches and QR codes</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                    <a class="quick-link" th:href="@{/admin/farmers/payments}">
+                        <span class="quick-link-icon">💰</span>
+                        <div><div class="quick-link-label">Farmer Payments</div><div class="quick-link-desc">View commission and payable amounts</div></div>
+                        <span class="quick-link-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Farmer Dashboard — Aura Ceylon</title>
+    <!-- External CSS file for farmer dashboard styling -->
+    <link rel="stylesheet" th:href="@{/css/farmer-dashboard.css}"/>
+</head>
+<body>
+
+<!-- ── TOP NAVIGATION BAR ── -->
+<nav class="topbar">
+    <div class="brand">🌿 Aura Ceylon</div>
+    <div class="topbar-right">
+        <!-- Only show earnings link if farmer is approved -->
+        <a class="nav-link" th:if="${isApproved}" th:href="@{/farmer/earnings}">💰 My Earnings</a>
+        <!-- Farmer advertisement list -->
+        <a class="nav-link" th:href="@{/ads/my-ads}">📢 My Ads</a>
+        <!-- Show the farmer's QR profile link if they have a farmer code -->
+        <a class="nav-link"
+           th:if="${farmer.farmerCode != null}"
+           th:href="@{/farmer/public/{code}(code=${farmer.farmerCode})}"
+           target="_blank">🔗 My Public Profile</a>
+        <a class="nav-link" th:href="@{/notifications}" style="position:relative;">
+            🔔 Notifications
+            <span th:if="${notifUnread > 0}"
+                  th:text="${notifUnread}"
+                  style="position:absolute;top:-6px;right:-8px;background:#e05555;color:#fff;font-size:0.82rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;">0</span>
+        </a>
+        <div class="farmer-badge"><div class="dot"></div>Farmer Portal</div>
+        <a class="logout-link" th:href="@{/logout}">Sign Out</a>
+    </div>
+</nav>
+
+<div class="page">
+
+    <!-- ── FLASH BANNERS ── -->
+    <!-- Shown after form submissions to give feedback to the farmer -->
+    <div class="banner banner-success" th:if="${param.submitted != null}">✅ Profile submitted! Admin will review and approve your account shortly.</div>
+    <div class="banner banner-success" th:if="${param.productSubmitted != null}">✅ Product submitted successfully! Admin will review and add it to the system.</div>
+    <div class="banner banner-warning" th:if="${param.error != null}">⚠️ Your profile is not yet approved. Please wait for admin approval.</div>
+    <!-- Flash message from RedirectAttributes e.g. stock toggle success -->
+    <div class="banner banner-success" th:if="${success}" th:text="${success}"></div>
+    <!-- Flash error (e.g. validation failure from submit handlers) -->
+    <div class="banner banner-warning" th:if="${error}" th:text="'⚠️ ' + ${error}"></div>
+
+    <!-- ══════════════════════════════════════════════
+         CASE 1: NO PROFILE — SHOW PROFILE SUBMISSION FORM
+         Farmer sees this on first login before submitting details
+    ══════════════════════════════════════════════ -->
+    <div th:if="${!hasProfile}">
+
+        <div class="status-card status-noprofile">
+            <div class="status-icon">📋</div>
+            <div class="status-body">
+                <div class="status-title">Complete Your Farmer Profile</div>
+                <div class="status-sub">Fill in your details and upload your farming certification document. Admin will review and approve your account.</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📋 Farmer Registration Form</div>
+                <div class="panel-hint">All fields marked * are required</div>
+            </div>
+            <div class="panel-body">
+                <!-- enctype must be multipart/form-data to allow file uploads -->
+                <form th:action="@{/farmer/profile/submit}" method="post" enctype="multipart/form-data">
+
+                    <div class="form-section-label">Personal Information</div>
+                    <div class="form-grid">
+                        <!-- These fields are pre-filled from registration and disabled -->
+                        <div class="field">
+                            <label>Full Name</label>
+                            <input type="text" th:value="${farmer.fullName}" disabled class="disabled-input">
+                            <div class="field-hint">From your registered account</div>
+                        </div>
+                        <div class="field">
+                            <label>Email Address</label>
+                            <input type="text" th:value="${farmer.email}" disabled class="disabled-input">
+                            <div class="field-hint">From your registered account</div>
+                        </div>
+                        <div class="field">
+                            <label>Phone Number *</label>
+                            <input type="text" name="phone" placeholder="e.g. 0771234567" required>
+                        </div>
+                        <div class="field">
+                            <label>NIC Number *</label>
+                            <input type="text" name="nic" placeholder="e.g. 123456789V or 200012345678" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section-label">Farm Details</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Region / District *</label>
+                            <select name="region" required>
+                                <option value="" disabled selected>Select your farming region</option>
+                                <option>Kandy</option>
+                                <option>Matale</option>
+                                <option>Galle</option>
+                                <option>Matara</option>
+                                <option>Kurunegala</option>
+                                <option>Nuwara Eliya</option>
+                                <option>Ratnapura</option>
+                                <option>Kegalle</option>
+                                <option>Colombo</option>
+                                <option>Hambantota</option>
+                                <option>Jaffna</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Farm Name</label>
+                            <input type="text" name="farmName" placeholder="e.g. Bandara Spice Gardens">
+                        </div>
+                        <div class="field">
+                            <label>Farming Since (Year)</label>
+                            <input type="number" name="farmingSince" placeholder="e.g. 2005" min="1950" max="2026">
+                        </div>
+                        <div class="field">
+                            <label>Farm Size (Acres)</label>
+                            <input type="text" name="farmSizeAcres" placeholder="e.g. 12.5">
+                        </div>
+                        <div class="field full">
+                            <label>Speciality Spices</label>
+                            <input type="text" name="specialitySpices" placeholder="e.g. Cinnamon, Black Pepper, Cardamom">
+                        </div>
+                        <div class="field full">
+                            <label>About Your Farm</label>
+                            <textarea name="bio" placeholder="Tell buyers about your farm, growing methods, and what makes your spices special..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section-label">Certification Document</div>
+                    <!-- Click the box to trigger the hidden file input -->
+                    <div class="upload-box" id="uploadBox" onclick="document.getElementById('certFile').click()">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-title">Click to upload your certification</div>
+                        <div class="upload-sub">Supports JPG, PNG, PDF — max 5MB</div>
+                        <div class="upload-filename" id="uploadFilename">No file chosen</div>
+                        <input type="file" id="certFile" name="certFile"
+                               accept="image/*,.pdf" style="display:none"
+                               onchange="handleFileChange(this)">
+                    </div>
+                    <div class="upload-preview" id="uploadPreview" style="display:none;">
+                        <img id="previewImg" src="" alt="Preview" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border2);">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">📤 Submit Profile for Approval</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         CASE 2: PROFILE SUBMITTED BUT NOT YET APPROVED
+         Farmer sees this while waiting for admin review
+    ══════════════════════════════════════════════ -->
+    <div th:if="${hasProfile and !isApproved}">
+
+        <div class="status-card status-pending">
+            <div class="status-icon">⏳</div>
+            <div class="status-body">
+                <div class="status-title">Profile Under Review</div>
+                <div class="status-sub">Your profile has been submitted. Our admin team is reviewing your documents. You'll gain access to product submissions once approved.</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📋 Your Submitted Profile</div>
+                <div class="panel-badge pending">⏳ Awaiting Approval</div>
+            </div>
+            <div class="panel-body">
+                <div class="profile-view-grid">
+                    <div class="profile-item">
+                        <div class="profile-label">Full Name</div>
+                        <div class="profile-value" th:text="${farmer.fullName}">—</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Email</div>
+                        <div class="profile-value" th:text="${farmer.email}">—</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Phone</div>
+                        <div class="profile-value" th:text="${profile.phone}">—</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">NIC</div>
+                        <div class="profile-value" th:text="${profile.nic}">—</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Region</div>
+                        <div class="profile-value" th:text="${profile.region}">—</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Certification</div>
+                        <div class="profile-value">
+                            <img th:if="${profile.certificationUrl != null and #strings.startsWith(profile.certificationUrl, '/uploads')}"
+                                 th:src="${profile.certificationUrl}"
+                                 alt="Certification Document"
+                                 class="cert-preview-img">
+                            <span th:if="${profile.certificationUrl == null}" class="muted-text">Not uploaded</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         CASE 3: APPROVED — SHOW PRODUCT FORM + SUBMISSIONS
+         Main working state for active approved farmers
+    ══════════════════════════════════════════════ -->
+    <div th:if="${isApproved}">
+
+        <!-- Approved status banner with verification badge if farmer is verified -->
+        <div class="status-card status-approved">
+            <div class="status-icon">✅</div>
+            <div class="status-body">
+                <div class="status-title">
+                    Welcome, <span th:text="${farmer.fullName}">Farmer</span>!
+                    <!-- Verification badge — only shown if admin has verified this farmer -->
+                    <span th:if="${farmer.isVerified}"
+                          style="display:inline-block; background:#4caf8215; border:1px solid #4caf8240; color:#4caf82; border-radius:20px; padding:.2rem .7rem; font-size:0.878rem; font-weight:600; margin-left:.5rem;">
+                        ✓ Verified Farmer
+                    </span>
+                </div>
+                <div class="status-sub">You can now submit your spice products for listing on Aura Ceylon.</div>
+            </div>
+        </div>
+
+        <!-- ── ADVERTISEMENT (SPONSORED SPOTLIGHT) ── -->
+        <!-- Farmers can create a sponsored banner that appears on the Shop page for customers. -->
+        <div class="panel" th:if="${isApproved}">
+            <div class="panel-header">
+                <div class="panel-title">📢 Create Advertisement</div>
+                <div class="panel-hint">Submit your banner — admin will review and approve before it appears in the Shop “Featured” spotlight</div>
+            </div>
+            <div class="panel-body" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                <div style="min-width:260px;">
+                    <div style="color:var(--text2); font-size:1.074rem; line-height:1.6;">
+                        Promote your spices with a banner ad. After you submit, our admin team will review it and approve it to go live.
+                    </div>
+                    <div style="color:var(--muted); font-size:0.952rem; margin-top:.55rem; line-height:1.55;">
+                        Tip: Use a clear product photo/banner (PNG/JPG/WebP) and a short message.
+                    </div>
+                </div>
+                <a th:href="@{/ads/create}"
+                   style="display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+                          padding:.75rem 1.1rem; border-radius:10px;
+                          background:linear-gradient(135deg,var(--teal),var(--teal2));
+                          border:1px solid var(--teal2); color:var(--gold2);
+                          text-decoration:none; font-weight:700; font-size:1.037rem;">
+                    + Create Ad
+                </a>
+            </div>
+        </div>
+
+        <!-- ── PRODUCT SUBMISSION FORM ── -->
+        <!-- Farmer fills this to list a new spice for sale -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🌿 Submit a New Product</div>
+                <div class="panel-hint">Admin will review and set the final price</div>
+            </div>
+            <div class="panel-body">
+                <!-- enctype multipart/form-data is required for file upload fields to work -->
+                <form th:action="@{/farmer/product/submit}" method="post" enctype="multipart/form-data">
+
+                    <div class="form-section-label">Product Details</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Spice Name *</label>
+                            <select name="spiceName" id="spiceNameSelect" required
+                                    onchange="auraUpdateSpicePreview()">
+                                <option value="" disabled selected>Select a spice</option>
+                                <option value="Coriander">Coriander</option>
+                                <option value="Cumin">Cumin</option>
+                                <option value="Fennel">Fennel</option>
+                                <option value="Chili">Chili</option>
+                                <option value="Fenugreek">Fenugreek</option>
+                                <option value="Mustard">Mustard</option>
+                                <option value="Cinnamon">Cinnamon</option>
+                                <option value="Cardamom">Cardamom</option>
+                                <option value="Clove">Clove</option>
+                                <option value="Pandan Leaves (Rempe)">Pandan Leaves (Rempe)</option>
+                                <option value="Curry Leaves">Curry Leaves</option>
+                                <option value="Pepper">Pepper</option>
+                                <option value="Ginger">Ginger</option>
+                                <option value="Nutmeg">Nutmeg</option>
+                                <option value="Lemongrass">Lemongrass</option>
+                                <option value="Mace">Mace</option>
+                                <option value="Turmeric">Turmeric</option>
+                            </select>
+                            <div class="field-hint">Choose a spice — its catalogue image is auto-selected below.</div>
+                        </div>
+                        <div class="field">
+                            <label>Category *</label>
+                            <select name="category" required>
+                                <option value="" disabled selected>Select spice category</option>
+                                <option value="Whole Spices">Whole Spices</option>
+                                <option value="Ground Spices">Ground Spices</option>
+                                <option value="Seeds">Seeds</option>
+                                <option value="Roots &amp; Barks">Roots &amp; Barks</option>
+                                <option value="Herbs &amp; Leaves">Herbs &amp; Leaves</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Quantity Available (kg) *</label>
+                            <input type="number" name="quantityKg" placeholder="e.g. 200" step="0.01" min="1" required>
+                        </div>
+                        <div class="field">
+                            <label>Your Suggested Price per kg (LKR) *</label>
+                            <input type="number" name="pricePerKg" placeholder="e.g. 1400" step="0.01" min="1" required>
+                            <div class="field-hint">Admin may adjust this before listing</div>
+                        </div>
+                        <div class="field">
+                            <label>Harvest Date *</label>
+                            <input type="date" name="harvestDate" id="harvestDateInput"
+                                   min="1990-01-01"
+                                   th:max="${#dates.format(#dates.createNow(),'yyyy-MM-dd')}"
+                                   required>
+                            <div class="field-hint">Must be between 1990 and today</div>
+                        </div>
+                        <div class="field">
+                            <label>Best Before / Expiry Date *</label>
+                            <input type="date" name="expiryDate" id="expiryDateInput"
+                                   th:min="${#dates.format(#dates.createNow(),'yyyy-MM-dd')}"
+                                   required>
+                            <div class="field-hint">Shown on the public batch trace page — must be after harvest date</div>
+                        </div>
+                        <div class="field">
+                            <label>Farming Region *</label>
+                            <select name="region" required>
+                                <option value="" disabled selected>Select region</option>
+                                <option>Kandy</option><option>Matale</option><option>Galle</option>
+                                <option>Matara</option><option>Kurunegala</option><option>Nuwara Eliya</option>
+                                <option>Ratnapura</option><option>Kegalle</option><option>Colombo</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="field full">
+                            <label>Product Description</label>
+                            <textarea name="description" placeholder="Describe your product — quality grade, growing method, any certifications..."></textarea>
+                        </div>
+                        <div class="field full">
+                            <label>Unique Benefits</label>
+                            <textarea name="uniqueBenefits" placeholder="e.g. High piperine content, organically grown, sun-dried..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- ── SUPPORTING DOCUMENTS ── -->
+                    <!-- Replaces physical document submission — all done digitally -->
+                    <div class="form-section-label" style="margin-top:1.5rem">
+                        Supporting Documents
+                        <span style="font-size:0.878rem; color:var(--muted);">(Optional but speeds up approval)</span>
+                    </div>
+
+                    <!-- ── Product image preview (own grid) ── -->
+                    <!-- Kept in its own .form-grid so the full-width preview can never
+                         hide the harvest-cert / document-label fields below it. -->
+                    <div class="form-grid">
+                        <div class="field full">
+                            <label>Product Image
+                                <span style="font-weight:400; color:var(--muted); font-size:0.878rem;">
+                                    — auto-selected from the Aura Ceylon spice catalogue
+                                </span>
+                            </label>
+                            <div id="productImagePreviewWrap"
+                                 style="width:100%; max-width:340px; aspect-ratio: 4 / 3;
+                                        border:1px solid var(--border);
+                                        border-radius:12px; overflow:hidden;
+                                        display:flex; align-items:center; justify-content:center;
+                                        background:
+                                            radial-gradient(circle at 30% 20%, #14312a 0%, #0b1f1a 55%, #08181a 100%);
+                                        position:relative;
+                                        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03),
+                                                    0 6px 18px -12px rgba(0,0,0,0.6);">
+                                <img id="productImagePreview"
+                                     alt="Product preview"
+                                     style="width:100%; height:100%; object-fit:contain;
+                                            padding:10px; display:none;
+                                            filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));"/>
+                                <div id="productImagePreviewEmpty"
+                                     style="display:flex; flex-direction:column; align-items:center;
+                                            gap:.45rem; color:var(--muted);
+                                            font-size:0.915rem; padding:0 1rem; text-align:center;
+                                            letter-spacing:.2px;">
+                                    <span style="font-size:1.664rem; opacity:.55;">🌿</span>
+                                    <span>Select a spice above — its image will appear here</span>
+                                </div>
+                                <span id="productImagePreviewBadge"
+                                      style="display:none; position:absolute; top:8px; left:8px;
+                                             background:rgba(12,24,22,0.78);
+                                             color:#4cb8a8; font-size:0.82rem; letter-spacing:.6px;
+                                             padding:.22rem .5rem; border-radius:999px;
+                                             border:1px solid rgba(76,184,168,0.35);
+                                             text-transform:uppercase; font-weight:600;">
+                                    Auto
+                                </span>
+                            </div>
+                            <div class="field-hint" id="productImagePreviewLabel"
+                                 style="display:none; margin-top:.4rem;"></div>
+                        </div>
+                    </div>
+
+                    <!-- ── Harvest / Lab certificate upload (own grid) ── -->
+                    <!-- Separate grid so these two fields render cleanly regardless of
+                         what happens inside the preview grid above. -->
+                    <div class="form-grid" style="margin-top:1rem;">
+                        <div class="field">
+                            <label>Harvest / Lab Certificate</label>
+                            <input type="file" name="harvestDoc" accept=".pdf,.jpg,.png,.jpeg">
+                            <div class="field-hint">Harvest certificate or lab test result (PDF or image)</div>
+                        </div>
+                        <div class="field">
+                            <label>Document Label</label>
+                            <input type="text" name="harvestDocName" placeholder="e.g. Harvest Certificate 2026">
+                            <div class="field-hint">Give your document a descriptive name</div>
+                        </div>
+                    </div>
+
+                    <!--
+                        ── Spice image preview binder ──
+                        Sits immediately after all the DOM it touches. Binds change
+                        and input listeners, exposes a legacy onchange hook
+                        (auraUpdateSpicePreview) and runs once on load so a
+                        pre-selected spice paints without requiring a manual change.
+                        Kept deliberately dependency-free so one JS error elsewhere
+                        on the page cannot stop this from running.
+                    -->
+                    <script th:inline="none">
+                    (function () {
+                        var SLUGS = {
+                            "Coriander":              "coriander",
+                            "Cumin":                  "cumin",
+                            "Fennel":                 "fennel",
+                            "Chili":                  "chili",
+                            "Fenugreek":              "fenugreek",
+                            "Mustard":                "mustard",
+                            "Cinnamon":               "cinnamon",
+                            "Cardamom":               "cardamom",
+                            "Clove":                  "clove",
+                            "Pandan Leaves (Rempe)":  "pandan",
+                            "Curry Leaves":           "curry-leaves",
+                            "Pepper":                 "pepper",
+                            "Ginger":                 "ginger",
+                            "Nutmeg":                 "nutmeg",
+                            "Lemongrass":             "lemongrass",
+                            "Mace":                   "mace",
+                            "Turmeric":               "turmeric"
+                        };
+                        var CACHE_BUST = 'v=' + Date.now();
+
+                        function el(id) { return document.getElementById(id); }
+
+                        function showEmpty(text) {
+                            var img = el('productImagePreview');
+                            var em  = el('productImagePreviewEmpty');
+                            var lb  = el('productImagePreviewLabel');
+                            var bd  = el('productImagePreviewBadge');
+                            if (!img || !em || !lb) return;
+                            img.removeAttribute('src');
+                            img.style.display = 'none';
+                            em.style.display = 'flex';
+                            if (text) {
+                                var textNode = em.querySelector('span:last-child');
+                                if (textNode) textNode.textContent = text;
+                            } else {
+                                var defaultText = em.querySelector('span:last-child');
+                                if (defaultText) defaultText.textContent =
+                                    'Select a spice above — its image will appear here';
+                            }
+                            lb.style.display = 'none';
+                            if (bd) bd.style.display = 'none';
+                        }
+
+                        function showPreview(src, label, badge) {
+                            var img = el('productImagePreview');
+                            var em  = el('productImagePreviewEmpty');
+                            var lb  = el('productImagePreviewLabel');
+                            var bd  = el('productImagePreviewBadge');
+                            if (!img || !em || !lb) return;
+                            img.onerror = function () {
+                                img.onerror = null;
+                                showEmpty('Catalogue image not found for this spice yet.');
+                            };
+                            img.onload = function () {
+                                img.style.display = 'block';
+                                em.style.display = 'none';
+                            };
+                            img.src = src;
+                            if (label) {
+                                lb.textContent = label;
+                                lb.style.display = 'block';
+                            } else {
+                                lb.style.display = 'none';
+                            }
+                            if (bd) {
+                                if (badge) {
+                                    bd.textContent = badge;
+                                    bd.style.display = 'inline-block';
+                                } else {
+                                    bd.style.display = 'none';
+                                }
+                            }
+                        }
+
+                        function paintFromSelect() {
+                            var sel = el('spiceNameSelect');
+                            if (!sel) return;
+                            var slug = SLUGS[sel.value];
+                            if (!slug) { showEmpty(); return; }
+                            showPreview('/images/spices/' + slug + '.jpg?' + CACHE_BUST,
+                                        'Auto-selected catalogue image for ' + sel.value,
+                                        'Auto');
+                        }
+
+                        // Legacy hook for any cached HTML still using inline onchange.
+                        window.auraUpdateSpicePreview = paintFromSelect;
+
+                        function wire() {
+                            var sel = el('spiceNameSelect');
+                            if (sel) {
+                                sel.addEventListener('change', paintFromSelect);
+                                sel.addEventListener('input',  paintFromSelect);
+                            }
+                            paintFromSelect();
+                        }
+
+                        if (document.readyState === 'loading') {
+                            document.addEventListener('DOMContentLoaded', wire);
+                        } else {
+                            wire();
+                        }
+                    })();
+                    </script>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">📤 Submit to Admin for Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── SUBMISSION HISTORY TABLE ── -->
+        <!-- Shows all submissions (pending/rejected/approved) for this farmer. -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📦 My Product Submissions</div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty" th:if="${#lists.isEmpty(submissions)}">
+                <div class="empty-icon">📦</div>
+                No submissions yet — submit a new product above.
+            </div>
+
+            <table th:if="${!#lists.isEmpty(submissions)}">
+                <thead>
+                <tr>
+                    <th>Spice</th>
+                    <th>Qty</th>
+                    <th>Price/kg</th>
+                    <th>Harvest Date</th>
+                    <th>Best Before</th>
+                    <th>Document</th>
+                    <th>Status</th>
+                    <th>QR Code</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="sub : ${submissions}">
+                    <td class="spice-name" th:text="${sub.spiceName}">Spice</td>
+                    <td th:text="${sub.quantityKg} + ' kg'">0 kg</td>
+                    <td th:text="'LKR ' + ${sub.pricePerKg} + '/kg'">LKR 0</td>
+                    <td th:text="${sub.harvestDate}">—</td>
+                    <td th:text="${sub.expiryDate != null ? sub.expiryDate : '—'}">—</td>
+
+                    <td>
+                        <a th:if="${sub.harvestDocUrl != null}"
+                           th:href="${sub.harvestDocUrl}"
+                           target="_blank"
+                           style="color:#4cb8a8; font-size:0.952rem;">
+                            📄 <span th:text="${sub.harvestDocName != null ? sub.harvestDocName : 'View Doc'}">View</span>
+                        </a>
+                        <span th:unless="${sub.harvestDocUrl != null}"
+                              style="color:#567068; font-size:0.952rem;">—</span>
+                    </td>
+
+                    <td>
+                        <span th:if="${sub.status.name() == 'PENDING'}" class="badge badge-pending">⏳ Pending</span>
+                        <span th:if="${sub.status.name() == 'APPROVED'}" class="badge badge-approved">✓ Approved</span>
+                        <div th:if="${sub.status.name() == 'REJECTED'}">
+                            <span class="badge badge-rejected">✗ Rejected</span>
+                            <div th:if="${sub.adminNotes != null}"
+                                 style="font-size:0.891rem; color:#e05555; margin-top:.3rem; max-width:180px; line-height:1.4;">
+                                Reason: <span th:text="${sub.adminNotes}">—</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:.35rem;"
+                             th:with="batch=${batchBySub != null ? batchBySub.get(sub.id) : null}">
+                            <!-- After approval, packaging trace uses the batch QR (/trace/BATCH-…). -->
+                            <img th:if="${batch != null and batch.qrCodePath != null}"
+                                 th:src="${batch.qrCodePath}"
+                                 alt="Batch trace QR"
+                                 style="width:70px; height:70px; background:#fff; padding:3px; border-radius:6px; border:1px solid #1f3040; cursor:pointer;"
+                                 th:onclick="|window.open('/trace/${batch.batchCode}', '_blank')|">
+
+                            <img th:if="${(batch == null or batch.qrCodePath == null) and sub.qrCodePath != null}"
+                                 th:src="${sub.qrCodePath}"
+                                 alt="Submission QR (pre-batch)"
+                                 style="width:70px; height:70px; background:#fff; padding:3px; border-radius:6px; border:1px solid #1f3040; cursor:pointer;"
+                                 th:onclick="'window.open(\\'' + ${sub.qrCodePath} + '\\',\\'_blank\\')'">
+
+                            <div th:if="${batch != null}"
+                                 style="font-size:0.82rem; color:#e8c96a; font-weight:600; letter-spacing:.4px;"
+                                 th:text="${batch.batchCode}">BATCH-CODE</div>
+                            <div th:if="${batch == null and sub.traceCode != null}"
+                                 style="font-size:0.82rem; color:#4cb8a8; font-weight:600; letter-spacing:.4px;"
+                                 th:text="${sub.traceCode}">SUB-CODE</div>
+
+                            <a th:if="${batch != null}"
+                               th:href="@{/qr/batch/{id}(id=${batch.id})}"
+                               style="font-size:0.83rem; color:#e8c96a; text-decoration:none; padding:.25rem .5rem;
+                                      border:1px solid #e8c96a40; border-radius:6px;">
+                                ⬇ Batch QR
+                            </a>
+                            <a th:if="${(batch == null or batch.qrCodePath == null) and sub.qrCodePath != null}"
+                               th:href="@{/qr/product-submission/{id}(id=${sub.id})}"
+                               style="font-size:0.83rem; color:#e8c96a; text-decoration:none; padding:.25rem .5rem;
+                                      border:1px solid #e8c96a40; border-radius:6px;">
+                                ⬇ Submission QR
+                            </a>
+
+                            <span th:if="${(batch == null or batch.qrCodePath == null) and sub.qrCodePath == null}"
+                                  style="color:#567068; font-size:0.878rem;">—</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ── File upload handler for certification document box ──
+    // Shows filename and image preview when a file is selected
+    function handleFileChange(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        // Update the filename label inside the upload box
+        document.getElementById('uploadFilename').textContent = file.name;
+        document.getElementById('uploadBox').classList.add('has-file');
+
+        // Show image preview only for image files — skip for PDFs
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('uploadPreview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            document.getElementById('uploadPreview').style.display = 'none';
+        }
+    }
+
+    // Spice preview binding lives next to the preview DOM (above) so it
+    // is always wired correctly — see the inline <script> after
+    // #productImagePreviewLabel.
+
+    // ── Keep expiry date strictly after harvest date ──
+    // The browser picker should not let farmers choose an expiry on/before
+    // the harvest date; the backend also re-validates this.
+    (function () {
+        const harvest = document.getElementById('harvestDateInput');
+        const expiry  = document.getElementById('expiryDateInput');
+        if (!harvest || !expiry) return;
+
+        function syncExpiryMin() {
+            if (!harvest.value) return;
+            const h = new Date(harvest.value);
+            h.setDate(h.getDate() + 1);
+            const iso = h.toISOString().slice(0, 10);
+            expiry.min = iso;
+            if (expiry.value && expiry.value <= harvest.value) expiry.value = '';
+        }
+        harvest.addEventListener('change', syncExpiryMin);
+        syncExpiryMin();
+    })();
+</script>
+</body>
+</html>

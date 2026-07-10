@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Farmer Not Found — Aura Ceylon</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; display:flex; align-items:center; justify-content:center; }
+        .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:3rem; text-align:center; max-width:440px; width:90%; }
+        .icon { font-size:3.12rem; margin-bottom:1.25rem; }
+        h1 { font-family:var(--font-display); font-size:1.976rem; font-weight:700; color:var(--gold2); margin-bottom:.5rem; }
+        p { color:var(--text2); font-size:1.074rem; line-height:1.6; margin-bottom:1.5rem; }
+        .code { font-family:monospace; background:#111a1d; border:1px solid var(--border); border-radius:7px; padding:.3rem .7rem; font-size:1rem; color:var(--muted); }
+        a { display:inline-flex; align-items:center; gap:.4rem; padding:.65rem 1.4rem; border-radius:9px; background:linear-gradient(135deg,var(--teal),var(--teal2)); color:var(--gold2); text-decoration:none; font-size:1.037rem; font-weight:500; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="icon">🔍</div>
+    <h1>Farmer Not Found</h1>
+    <p>The farmer profile for <span class="code" th:text="${farmerCode}">FAR-XXXX-XXX</span> could not be found. The QR code may be outdated or the farmer account may no longer be active.</p>
+    <a href="/">← Return to Aura Ceylon</a>
+</div>
+</body>
+</html>

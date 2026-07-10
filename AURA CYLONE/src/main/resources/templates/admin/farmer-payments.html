@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Farmer Payments — Aura Ceylon Admin</title>
+    <link rel="stylesheet" th:href="@{/css/farmer-payments.css}"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon"></div>
+        <div><div class="brand-name">Aura Ceylon</div><div class="brand-role">Admin Portal</div></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item active" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-left">
+            <a class="back-link" th:href="@{/admin/farmers}">← Farmers</a>
+            <div class="topbar-title">Farmer <span>Payments</span></div>
+        </div>
+        <div class="admin-profile"><div class="profile-avatar">AD</div><span class="profile-name">Admin</span></div>
+    </header>
+
+    <div class="page-content">
+
+        <!-- TOTAL SUMMARY CARDS -->
+        <div class="cards-row">
+            <div class="card card-gold">
+                <div class="card-icon">💰</div>
+                <div class="card-label">Total Supply Value</div>
+                <div class="card-value"
+                     th:text="'LKR ' + ${#numbers.formatDecimal(totalSupplyValueLKR, 1, 'COMMA', 2, 'POINT')}">
+                    LKR 0.00
+                </div>
+                <div class="card-sub">All approved supplies combined</div>
+            </div>
+            <div class="card card-green">
+                <div class="card-icon">📊</div>
+                <div class="card-label">Total Commission Earned</div>
+                <div class="card-value"
+                     th:text="'LKR ' + ${#numbers.formatDecimal(totalCommissionLKR, 1, 'COMMA', 2, 'POINT')}">
+                    LKR 0.00
+                </div>
+                <div class="card-sub">15% from all supplies</div>
+            </div>
+            <div class="card card-orange">
+                <div class="card-icon">👨‍🌾</div>
+                <div class="card-label">Total Payable to Farmers</div>
+                <div class="card-value"
+                     th:text="'LKR ' + ${#numbers.formatDecimal(totalPayableLKR, 1, 'COMMA', 2, 'POINT')}">
+                    LKR 0.00
+                </div>
+                <div class="card-sub">85% owed to all farmers</div>
+            </div>
+            <div class="card card-blue">
+                <div class="card-icon">🌾</div>
+                <div class="card-label">Farmers with Supplies</div>
+                <div class="card-value" th:text="${#lists.size(summaries)}">0</div>
+                <div class="card-sub">With approved submissions</div>
+            </div>
+        </div>
+
+        <!-- PAYMENTS TABLE -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">👨‍🌾 Farmer Payment Breakdown</div>
+                <div class="commission-note">💡 15% commission deducted from all supplies</div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(summaries)}">
+                <div class="empty-icon">💰</div>
+                <div class="empty-text">No approved supplies yet</div>
+                <div class="empty-hint">Approve farmer product submissions to see payment data here</div>
+            </div>
+
+            <table th:if="${!#lists.isEmpty(summaries)}">
+                <thead>
+                <tr>
+                    <th>Farmer</th>
+                    <th>Region</th>
+                    <th>Supplies</th>
+                    <th>Total Supply Value</th>
+                    <th>Commission (15%)</th>
+                    <th>Payable (85%)</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${summaries}">
+                    <td>
+                        <div class="user-cell">
+                            <div class="avatar"
+                                 th:text="${s.farmerName != null and !#strings.isEmpty(s.farmerName) ? #strings.substring(s.farmerName, 0, 1) : '?'}">F</div>
+                            <div>
+                                <div class="name" th:text="${s.farmerName}">Name</div>
+                                <div class="email" th:text="${s.farmerEmail}">email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${s.region}">—</td>
+                    <td>
+                        <span class="supply-count" th:text="${s.totalSubmissions} + ' supply'">0</span>
+                    </td>
+                    <td class="value-cell"
+                        th:text="'LKR ' + ${#numbers.formatDecimal(s.totalValueLKR, 1, 'COMMA', 2, 'POINT')}">
+                        LKR 0.00
+                    </td>
+                    <td class="commission-cell"
+                        th:text="'− LKR ' + ${#numbers.formatDecimal(s.commissionLKR, 1, 'COMMA', 2, 'POINT')}">
+                        LKR 0.00
+                    </td>
+                    <td class="payable-cell"
+                        th:text="'LKR ' + ${#numbers.formatDecimal(s.payableLKR, 1, 'COMMA', 2, 'POINT')}">
+                        LKR 0.00
+                    </td>
+                    <td>
+                        <span class="badge badge-pending">⏳ Pending Payment</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

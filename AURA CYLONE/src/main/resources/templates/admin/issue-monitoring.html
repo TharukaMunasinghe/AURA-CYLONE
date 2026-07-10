@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Complaint Analytics — Admin</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        nav{position:sticky;top:0;z-index:100;background:rgba(6,9,10,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:68px;}
+        .nav-brand-name{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--gold2);text-decoration:none;}
+        .nav-btn{padding:.45rem 1rem;border-radius:7px;font-size:0.952rem;text-decoration:none;border:1px solid var(--border2);color:var(--text2);background:transparent;}
+        .nav-btn:hover{color:var(--gold2);}
+
+        .page-wrap{max-width:1200px;margin:0 auto;padding:2rem 2.5rem;}
+        .page-title{font-family:var(--font-display);font-size:2.184rem;color:var(--gold2);font-weight:700;margin-bottom:.3rem;}
+        .page-sub{color:var(--text2);font-size:1.074rem;margin-bottom:1.5rem;}
+
+        .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem;}
+        .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;}
+        .stat .l{font-size:0.82rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.3rem;}
+        .stat .v{font-size:1.612rem;font-weight:600;color:var(--gold2);font-family:'DM Mono',monospace;}
+        .stat.pending .v{color:var(--amber);} .stat.review .v{color:var(--blue);} .stat.resolved .v{color:var(--green);} .stat.rejected .v{color:var(--danger);}
+
+        .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1.25rem;}
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.75rem;}
+        .card h2{font-family:var(--font-display);font-size:1.3rem;color:var(--gold2);margin-bottom:1rem;}
+
+        .bar-row{margin-bottom:.75rem;}
+        .bar-label{display:flex;justify-content:space-between;font-size:0.952rem;color:var(--text2);margin-bottom:.3rem;}
+        .bar-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+        .bar-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));}
+
+        .list-item{display:flex;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border);font-size:1.025rem;}
+        .list-item:last-child{border-bottom:none;}
+        .mono{font-family:'DM Mono',monospace;color:var(--gold2);font-size:0.976rem;}
+
+        @media(max-width:900px){.grid{grid-template-columns:1fr;} .stats{grid-template-columns:repeat(2,1fr);} }
+    </style>
+</head>
+<body>
+<nav>
+    <a class="nav-brand-name" th:href="@{/admin/dashboard}">🌿 Aura Ceylon · Admin</a>
+    <div style="display:flex;gap:.65rem">
+        <a th:href="@{/admin/dashboard}" class="nav-btn">🏠 Dashboard</a>
+        <a th:href="@{/admin/complaints}" class="nav-btn">📩 Complaints</a>
+        <a th:href="@{/admin/recalls}" class="nav-btn">⚠️ Recalls</a>
+    </div>
+</nav>
+
+<div class="page-wrap">
+    <div class="page-title">Quality Insights</div>
+    <div class="page-sub">Complaint volume and category breakdown — spot quality issues early.</div>
+
+    <div class="stats">
+        <div class="stat"><div class="l">Total</div><div class="v" th:text="${total}">0</div></div>
+        <div class="stat pending"><div class="l">Pending</div><div class="v" th:text="${pending}">0</div></div>
+        <div class="stat review"><div class="l">In Review</div><div class="v" th:text="${inReview}">0</div></div>
+        <div class="stat resolved"><div class="l">Resolved</div><div class="v" th:text="${resolved}">0</div></div>
+        <div class="stat rejected"><div class="l">Rejected</div><div class="v" th:text="${rejected}">0</div></div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Complaints by category</h2>
+            <div th:each="entry : ${typeCounts}" class="bar-row">
+                <div class="bar-label">
+                    <span th:text="${entry.key.name().replace('_',' ')}">TYPE</span>
+                    <span class="mono" th:text="${entry.value}">0</span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         th:style="'width:' + (${total > 0 ? (entry.value * 100 / total) : 0}) + '%;'">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent complaints</h2>
+            <div th:if="${allComplaints.isEmpty()}" style="color:var(--muted); font-size:1.074rem;">None yet.</div>
+            <div th:each="c : ${allComplaints}" th:if="${allComplaints.size() > 0}"
+                 class="list-item">
+                <div>
+                    <div th:text="${c.productNameSnapshot != null ? c.productNameSnapshot : 'Unspecified product'}">Spice</div>
+                    <div style="font-size:0.878rem; color:var(--muted);" th:text="${c.typeLabel}">Type</div>
+                </div>
+                <div class="mono" th:text="${c.batchCodeSnapshot != null ? c.batchCodeSnapshot : '—'}">BATCH</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Bulk Order Requests</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;display:flex;}
+        .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0a1a0f,#0e1a12);border-right:1px solid var(--border2);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+        .sidebar-brand{padding:1.5rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;}
+        .brand-logo{width:38px;height:38px;border-radius:10px;overflow:hidden;border:1px solid var(--gold-dim);flex-shrink:0;}
+        .brand-logo img{width:100%;height:100%;object-fit:cover;}
+        .brand-name{font-family:var(--font-display);font-size:1.134rem;font-weight:700;color:var(--gold2);}
+        .brand-role{font-size:0.82rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.15rem;}
+        .sidebar-nav{flex:1;padding:1rem 0;}
+        .nav-section-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;padding:0.75rem 1.25rem 0.4rem;}
+        .nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.6rem 1.25rem;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:1rem;}
+        .nav-item:hover{background:#ffffff05;color:var(--text2);}
+        .nav-item.active{background:linear-gradient(90deg,#c9a84c12,transparent);color:var(--gold2);border-left-color:var(--gold);}
+        .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);}
+        .logout-btn{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0.85rem;background:#e74c3c12;border:1px solid #e74c3c25;border-radius:8px;color:#e74c3c;font-size:0.952rem;text-decoration:none;}
+        .main{margin-left:var(--sidebar-w);flex:1;}
+        .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.75rem;gap:1rem;position:sticky;top:0;z-index:50;}
+        .topbar-title{font-family:var(--font-display);font-size:1.242rem;font-weight:600;}
+        .page-content{padding:1.75rem;}
+        .banner{padding:0.85rem 1.1rem;border-radius:10px;margin-bottom:1.25rem;font-size:1.037rem;}
+        .banner-success{background:#27ae6015;border:1px solid #27ae6040;color:var(--green-light);}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+        .stat-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.25rem;position:relative;overflow:hidden;}
+        .stat-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;}
+        .stat-value{font-family:var(--font-display);font-size:1.976rem;font-weight:700;color:var(--gold2);line-height:1;}
+        .request-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.5rem;margin-bottom:1rem;}
+        .req-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;}
+        .req-title{font-family:var(--font-display);font-size:1.352rem;color:var(--gold2);margin-bottom:0.2rem;}
+        .req-sub{font-size:0.952rem;color:var(--text2);}
+        .req-date{font-size:0.878rem;color:var(--muted);margin-top:0.2rem;}
+        .req-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1rem;}
+        .req-cell{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.7rem;}
+        .req-cell-label{font-size:0.82rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.25rem;}
+        .req-cell-value{font-size:1.037rem;color:var(--text);font-weight:500;}
+        .notes-box{background:var(--surface3);border:1px solid var(--border2);border-radius:8px;padding:0.9rem;margin-bottom:1rem;}
+        .notes-label{font-size:0.82rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.35rem;}
+        .notes-text{font-size:1.013rem;color:var(--text2);line-height:1.5;}
+        .action-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+        .action-form{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:1rem;}
+        .action-form h4{font-size:0.952rem;color:var(--text);margin-bottom:0.6rem;}
+        .action-form textarea,.action-form input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:0.55rem 0.7rem;color:var(--text);font-family:var(--font-sans);font-size:0.976rem;margin-bottom:0.5rem;outline:none;}
+        .action-form textarea{resize:vertical;min-height:60px;}
+        .btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1rem;border-radius:8px;font-size:0.952rem;font-weight:500;text-decoration:none;border:none;cursor:pointer;font-family:var(--font-sans);width:100%;justify-content:center;}
+        .btn-approve{background:#27ae6020;border:1px solid #27ae6050;color:var(--green-light);}
+        .btn-approve:hover{background:#27ae6030;}
+        .btn-reject{background:#e74c3c15;border:1px solid #e74c3c40;color:#e74c3c;}
+        .btn-reject:hover{background:#e74c3c25;}
+        .btn-fulfill{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a1a0f;}
+        .badge{display:inline-flex;align-items:center;padding:0.3rem 0.7rem;border-radius:20px;font-size:0.854rem;font-weight:600;}
+        .badge-pending{background:#c9a84c15;color:var(--gold2);border:1px solid #c9a84c30;}
+        .badge-approved{background:#27ae6015;color:var(--green-light);border:1px solid #27ae6030;}
+        .badge-rejected{background:#e74c3c15;color:#e74c3c;border:1px solid #e74c3c30;}
+        .badge-muted{background:#ffffff08;color:var(--muted);border:1px solid var(--border2);}
+        .empty{padding:4rem 2rem;text-align:center;background:var(--surface);border:1px dashed var(--border2);border-radius:14px;}
+        .decision-note{background:var(--surface3);border-left:3px solid var(--gold);border-radius:6px;padding:0.75rem 1rem;margin-top:0.75rem;font-size:1.013rem;color:var(--text2);line-height:1.5;}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon" onerror="this.style.display='none'">
+        </div>
+        <div>
+            <div class="brand-name">Aura Ceylon</div>
+            <div class="brand-role">Admin Portal</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+        <a class="nav-item active" th:href="@{/admin/bulk-orders}"><span>🏢</span> Bulk Orders</a>
+        <a class="nav-item" th:href="@{/admin/orders}"><span>🛒</span> Customer Orders</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Bulk Order Requests</div>
+    </header>
+
+    <div class="page-content">
+        <div class="banner banner-success" th:if="${success}" th:text="${success}"></div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-value" th:text="${#lists.size(requests)}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending Review</div>
+                <div class="stat-value" th:text="${pendingCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Approved</div>
+                <div class="stat-value" th:text="${approvedCount}">0</div>
+            </div>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(requests)}">
+            <div style="font-size:3.12rem;opacity:0.3;margin-bottom:1rem;">📦</div>
+            <h3>No bulk order requests yet</h3>
+            <p style="color:var(--muted);margin-top:0.5rem;">When bulk buyers submit requests, they will appear here for review.</p>
+        </div>
+
+        <div th:each="r : ${requests}" class="request-card">
+            <div class="req-head">
+                <div>
+                    <div class="req-title" th:text="${r.productInterest}">Spice</div>
+                    <div class="req-sub">
+                        <strong th:text="${r.buyer.fullName}">Buyer</strong>
+                        <span th:if="${r.companyName != null}" th:text="' · ' + ${r.companyName}"></span>
+                        · <span th:text="${r.buyer.email}">email</span>
+                    </div>
+                    <div class="req-date"
+                         th:text="'Submitted ' + ${r.createdAt != null ? #temporals.format(r.createdAt, 'dd MMM yyyy, HH:mm') : '—'}">—</div>
+                </div>
+                <div>
+                    <span th:if="${r.status.name() == 'PENDING'}"   class="badge badge-pending">⏳ Pending</span>
+                    <span th:if="${r.status.name() == 'REVIEWING'}" class="badge badge-pending">🔍 Reviewing</span>
+                    <span th:if="${r.status.name() == 'APPROVED'}"  class="badge badge-approved">✓ Approved</span>
+                    <span th:if="${r.status.name() == 'FULFILLED'}" class="badge badge-approved">📦 Fulfilled</span>
+                    <span th:if="${r.status.name() == 'REJECTED'}"  class="badge badge-rejected">✗ Rejected</span>
+                    <span th:if="${r.status.name() == 'CANCELLED'}" class="badge badge-muted">Cancelled</span>
+                </div>
+            </div>
+
+            <div class="req-grid">
+                <div class="req-cell">
+                    <div class="req-cell-label">Quantity</div>
+                    <div class="req-cell-value" th:text="${r.quantityRequired} + ' kg'">0 kg</div>
+                </div>
+                <div class="req-cell">
+                    <div class="req-cell-label">Target Price</div>
+                    <div class="req-cell-value" th:text="'LKR ' + ${r.targetPricePerKg} + '/kg'">LKR 0</div>
+                </div>
+                <div class="req-cell">
+                    <div class="req-cell-label">Est. Value</div>
+                    <div class="req-cell-value" th:text="'LKR ' + ${r.estimatedTotal}">LKR 0</div>
+                </div>
+                <div class="req-cell">
+                    <div class="req-cell-label">Region</div>
+                    <div class="req-cell-value" th:text="${r.preferredRegion ?: 'Any'}">Any</div>
+                </div>
+            </div>
+
+            <div class="notes-box" th:if="${r.contactPhone != null or r.deliveryAddress != null}">
+                <div class="notes-label">Contact</div>
+                <div class="notes-text">
+                    <span th:if="${r.contactPhone}" th:text="'Phone: ' + ${r.contactPhone}">—</span>
+                    <span th:if="${r.deliveryAddress}"
+                          th:text="' · Address: ' + ${r.deliveryAddress}"></span>
+                </div>
+            </div>
+
+            <div class="notes-box" th:if="${r.notes != null and !#strings.isEmpty(r.notes)}">
+                <div class="notes-label">Buyer Notes</div>
+                <div class="notes-text" th:text="${r.notes}">—</div>
+            </div>
+
+            <!-- Already-decided requests: show outcome -->
+            <div class="decision-note"
+                 th:if="${r.adminResponse != null and !#strings.isEmpty(r.adminResponse)}">
+                <strong>Admin decision:</strong>
+                <span th:text="${r.adminResponse}">—</span>
+                <span th:if="${r.quotedPricePerKg != null}"
+                      th:text="' — quoted LKR ' + ${r.quotedPricePerKg} + '/kg'"></span>
+            </div>
+
+            <!-- Pending: show admin action panels -->
+            <div class="action-row" th:if="${r.status.name() == 'PENDING' or r.status.name() == 'REVIEWING'}">
+                <form class="action-form" method="post"
+                      th:action="@{/admin/bulk-orders/{id}/approve(id=${r.id})}">
+                    <h4>Approve with quote</h4>
+                    <input type="number" step="0.01" name="quotedPrice"
+                           th:value="${r.targetPricePerKg}" placeholder="Quoted price per kg (LKR)" required>
+                    <textarea name="adminResponse"
+                              placeholder="Message to buyer: availability, timeline, etc." required></textarea>
+                    <button type="submit" class="btn btn-approve">✓ Approve & Send Quote</button>
+                </form>
+                <form class="action-form" method="post"
+                      th:action="@{/admin/bulk-orders/{id}/reject(id=${r.id})}">
+                    <h4>Reject request</h4>
+                    <textarea name="reason" placeholder="Reason for rejection (visible to buyer)" required></textarea>
+                    <button type="submit" class="btn btn-reject">✗ Reject Request</button>
+                </form>
+            </div>
+
+            <!-- Approved: option to mark as fulfilled -->
+            <form th:if="${r.status.name() == 'APPROVED'}"
+                  th:action="@{/admin/bulk-orders/{id}/fulfill(id=${r.id})}" method="post"
+                  style="margin-top:0.75rem;">
+                <button type="submit" class="btn btn-fulfill" style="width:auto;padding:0.55rem 1.25rem;">
+                    📦 Mark as Fulfilled
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

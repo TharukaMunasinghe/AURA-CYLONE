@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>My Earnings — Aura Ceylon</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; }
+        nav { position:sticky; top:0; z-index:100; background:rgba(6,9,10,.95); backdrop-filter:blur(16px); border-bottom:1px solid var(--border2); display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:64px; }
+        .nav-brand { font-family:var(--font-display); font-size:1.296rem; font-weight:700; color:var(--gold2); }
+        .nav-btn { padding:.38rem .9rem; border-radius:7px; font-family:var(--font-sans); font-size:0.952rem; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--border2); color:var(--text2); background:transparent; transition:all .2s; }
+        .nav-btn:hover { color:var(--gold2); }
+        .back-link { color:var(--muted); font-size:1rem; text-decoration:none; }
+        .back-link:hover { color:var(--gold2); }
+        .page { max-width:960px; margin:0 auto; padding:2.5rem; }
+        .page-title { font-family:var(--font-display); font-size:2.288rem; font-weight:700; color:var(--gold2); margin-bottom:.3rem; }
+        .page-sub { color:var(--text2); font-size:1.037rem; margin-bottom:2rem; }
+        .commission-hero { background:linear-gradient(135deg, #0d1a18, #0a1510); border:1px solid var(--border2); border-radius:20px; padding:2.5rem; margin-bottom:2rem; }
+        .commission-hero-title { font-family:var(--font-display); font-size:1.352rem; color:var(--gold2); margin-bottom:1.75rem; }
+        .breakdown-row { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:1rem; margin-bottom:2rem; }
+        .breakdown-card { background:var(--surface2); border:1px solid var(--border2); border-radius:14px; padding:1.25rem 1.5rem; text-align:center; }
+        .breakdown-card.payable { border-color:#4caf8240; background:var(--green-dim); }
+        .breakdown-card.commission { border-color:#e0555530; }
+        .breakdown-card.supply { border-color:#c9a84c30; }
+        .breakdown-label { font-size:0.878rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:.5rem; }
+        .breakdown-value { font-family:'DM Mono',monospace; font-size:1.352rem; font-weight:600; }
+        .breakdown-card.supply .breakdown-value { color:var(--gold2); }
+        .breakdown-card.commission .breakdown-value { color:var(--red); }
+        .breakdown-card.payable .breakdown-value { color:var(--green); }
+        .breakdown-pct { font-size:0.878rem; margin-top:.3rem; color:var(--muted); }
+        .breakdown-arrow { font-size:1.456rem; color:var(--border2); text-align:center; }
+        .split-bar-label { display:flex; justify-content:space-between; font-size:0.891rem; margin-bottom:.4rem; }
+        .split-bar { height:10px; border-radius:20px; background:var(--border2); overflow:hidden; display:flex; }
+        .split-bar-you { background:linear-gradient(90deg, var(--green), #2d8a60); }
+        .split-bar-platform { background:linear-gradient(90deg, #c04040, var(--red)); }
+        .split-note { font-size:0.878rem; color:var(--muted); margin-top:.6rem; text-align:center; line-height:1.5; }
+        .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+        .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.25rem 1.5rem; }
+        .stat-icon { font-size:1.56rem; margin-bottom:.5rem; }
+        .stat-label { font-size:0.878rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:.3rem; }
+        .stat-value { font-family:'DM Mono',monospace; font-size:1.296rem; font-weight:600; color:var(--gold2); }
+        .stat-sub { font-size:0.878rem; color:var(--muted); margin-top:.2rem; }
+        .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:1.5rem; }
+        .panel-header { padding:1.1rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+        .panel-title { font-family:var(--font-display); font-size:1.296rem; font-weight:700; color:var(--gold2); }
+        .panel-note { font-size:0.915rem; color:var(--muted); }
+        table { width:100%; border-collapse:collapse; }
+        th { padding:.75rem 1.25rem; text-align:left; font-size:0.878rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); border-bottom:1px solid var(--border); font-weight:500; }
+        td { padding:.9rem 1.25rem; border-bottom:1px solid var(--border); font-size:1.037rem; }
+        tr:last-child td { border-bottom:none; }
+        .spice-name { font-weight:600; }
+        .mono { font-family:'DM Mono',monospace; }
+        .commission-val { color:var(--red); font-family:'DM Mono',monospace; }
+        .payable-val { color:var(--green); font-family:'DM Mono',monospace; font-weight:600; }
+        .mini-bar { height:4px; border-radius:4px; background:var(--border2); overflow:hidden; display:flex; width:80px; margin-top:.3rem; }
+        .mini-bar-you { background:var(--green); width:85%; }
+        .mini-bar-platform { background:var(--red); opacity:.5; width:15%; }
+        .empty { text-align:center; padding:4rem 2rem; }
+        .empty-icon { font-size:3.12rem; margin-bottom:1rem; }
+        .empty-text { color:var(--text2); font-size:1.098rem; margin-bottom:.4rem; }
+        .empty-hint { color:var(--muted); font-size:0.952rem; }
+        @media(max-width:700px) {
+            .breakdown-row { grid-template-columns:1fr; }
+            .stats-row { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">🌿 Aura Ceylon</div>
+    <a th:href="@{/farmer/dashboard}" class="back-link">← Dashboard</a>
+    <a th:href="@{/logout}" class="nav-btn">Sign Out</a>
+</nav>
+
+<div class="page">
+    <div class="page-title">💰 My Earnings</div>
+    <p class="page-sub">Commission breakdown for all your approved product supplies</p>
+
+    <!-- ══════════════════════════════════════════════
+         COMMISSION BREAKDOWN HERO
+         Shows the 85/15 split visually and clearly
+         Data comes from FarmerPaymentSummary DTO
+    ══════════════════════════════════════════════ -->
+    <div class="commission-hero">
+        <div class="commission-hero-title">📊 Your Earnings Breakdown</div>
+
+        <!-- Three cards showing: Supply Value → minus Commission → equals You Receive -->
+        <div class="breakdown-row">
+
+            <!-- Card 1: Total value of all approved supplies -->
+            <div class="breakdown-card supply">
+                <div class="breakdown-label">Total Supply Value</div>
+                <div class="breakdown-value">Rs. <span th:text="${#numbers.formatDecimal(earnings.totalValueLKR, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                <div class="breakdown-pct">Your supplies × price/kg</div>
+            </div>
+
+            <div class="breakdown-arrow">→</div>
+
+            <!-- Card 2: 15% platform commission deducted -->
+            <div class="breakdown-card commission">
+                <div class="breakdown-label">Platform Fee (15%)</div>
+                <div class="breakdown-value">− Rs. <span th:text="${#numbers.formatDecimal(earnings.commissionLKR, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                <div class="breakdown-pct">Aura Ceylon commission</div>
+            </div>
+
+            <div class="breakdown-arrow">→</div>
+
+            <!-- Card 3: 85% that the farmer receives -->
+            <div class="breakdown-card payable">
+                <div class="breakdown-label">You Receive (85%)</div>
+                <div class="breakdown-value">Rs. <span th:text="${#numbers.formatDecimal(earnings.payableLKR, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                <div class="breakdown-pct">Your total payable amount</div>
+            </div>
+        </div>
+
+        <!-- Visual progress bar — 85% green for farmer, 15% red for platform -->
+        <div>
+            <div class="split-bar-label">
+                <span style="color:var(--green);">■ You receive — 85%</span>
+                <span style="color:var(--red);">■ Platform fee — 15%</span>
+            </div>
+            <div class="split-bar">
+                <div class="split-bar-you" style="width:85%"></div>
+                <div class="split-bar-platform" style="width:15%"></div>
+            </div>
+            <div class="split-note">
+                Aura Ceylon charges a flat 15% commission — eliminating middlemen who traditionally take 30–40%
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 3 STAT CARDS ── -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-label">Approved Supplies</div>
+            <div class="stat-value" th:text="${earnings.totalSubmissions}">0</div>
+            <div class="stat-sub">Products approved for sale</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💸</div>
+            <div class="stat-label">Commission Paid</div>
+            <div class="stat-value">Rs. <span th:text="${#numbers.formatDecimal(earnings.commissionLKR, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+            <div class="stat-sub">15% platform fee total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-label">Net Earnings</div>
+            <div class="stat-value" style="color:var(--green);">Rs. <span th:text="${#numbers.formatDecimal(earnings.payableLKR, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+            <div class="stat-sub">Your 85% payable amount</div>
+        </div>
+    </div>
+
+    <!-- ── PER-PRODUCT BREAKDOWN TABLE ── -->
+    <!-- Each approved submission shows individual commission calculation -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">📋 Per-Product Breakdown</div>
+            <div class="panel-note">15% commission deducted from each supply</div>
+        </div>
+
+        <div class="empty" th:if="${submissions == null or submissions.isEmpty()}">
+            <div class="empty-icon">📦</div>
+            <div class="empty-text">No approved products yet</div>
+            <div class="empty-hint">Submit products from your dashboard and wait for admin approval</div>
+        </div>
+
+        <table th:if="${submissions != null and !submissions.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Spice</th>
+                <th>Qty (kg)</th>
+                <th>Price/kg</th>
+                <th>Supply Value</th>
+                <th>Commission (15%)</th>
+                <th>You Receive (85%)</th>
+                <th>Split</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sub : ${submissions}">
+                <td>
+                    <div class="spice-name" th:text="${sub.spiceName}">Spice</div>
+                    <div style="font-size:0.891rem; color:var(--muted);" th:text="${sub.region}">Region</div>
+                </td>
+                <td class="mono" th:text="${sub.quantityKg}">0</td>
+                <td class="mono" th:text="'Rs. ' + ${#numbers.formatDecimal(sub.pricePerKg, 1, 2)}">Rs. 0.00</td>
+                <!-- Supply value = price × quantity -->
+                <td class="mono" th:text="'Rs. ' + ${#numbers.formatDecimal(sub.pricePerKg.multiply(sub.quantityKg), 1, 'COMMA', 2, 'POINT')}">Rs. 0.00</td>
+                <!-- Commission = 15% of supply value -->
+                <td class="commission-val" th:text="'− Rs. ' + ${#numbers.formatDecimal(sub.pricePerKg.multiply(sub.quantityKg).multiply(new java.math.BigDecimal('0.15')), 1, 'COMMA', 2, 'POINT')}">Rs. 0.00</td>
+                <!-- Payable = 85% of supply value -->
+                <td class="payable-val" th:text="'Rs. ' + ${#numbers.formatDecimal(sub.pricePerKg.multiply(sub.quantityKg).multiply(new java.math.BigDecimal('0.85')), 1, 'COMMA', 2, 'POINT')}">Rs. 0.00</td>
+                <!-- Mini split bar per row -->
+                <td>
+                    <div class="mini-bar">
+                        <div class="mini-bar-you"></div>
+                        <div class="mini-bar-platform"></div>
+                    </div>
+                    <div style="font-size:0.83rem; color:var(--muted); margin-top:.2rem;">85% / 15%</div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Bottom comparison note -->
+    <div style="text-align:center; padding:1rem; font-size:0.952rem; color:var(--muted); line-height:1.6;">
+        💡 Traditional spice middlemen take <strong style="color:var(--red);">30–40%</strong> of your supply value.
+        Aura Ceylon takes only <strong style="color:var(--gold);">15%</strong> — putting more money directly in your hands.
+    </div>
+</div>
+
+</body>
+</html>

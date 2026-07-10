@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <!-- CSRF disabled in SecurityConfig, no token needed -->
+    <title>User Management — Aura Ceylon Admin</title>
+    <link rel="stylesheet" th:href="@{/css/user-management.css}"/>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+    <a href="/" class="sidebar-logo">
+        <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon"/>
+        <div>
+            <span class="sidebar-logo-text">Aura Ceylon</span>
+            <span class="sidebar-logo-sub">Admin Panel</span>
+        </div>
+    </a>
+
+    <p class="sidebar-section-label">Main Menu</p>
+    <ul class="sidebar-nav">
+        <li><a th:href="@{/admin/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+        <li><a th:href="@{/admin/users}" class="active"><span class="nav-icon">👥</span> User Management</a></li>
+        <li><a th:href="@{/admin/farmers}"><span class="nav-icon">🌿</span> Farmer Approvals</a></li>
+        <li><a th:href="@{/admin/products}"><span class="nav-icon">📦</span> Products</a></li>
+        <li><a th:href="@{/admin/orders}"><span class="nav-icon">🛒</span> Orders</a></li>
+        <li><a th:href="@{/admin/bulk-orders}"><span class="nav-icon">🚢</span> Bulk Orders</a></li>
+        <li><a th:href="@{/admin/advertisements}"><span class="nav-icon">📢</span> Advertisements</a></li>
+    </ul>
+
+    <div class="sidebar-footer">© 2025 Aura Ceylon</div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="topbar-title">User <span>Management</span></div>
+        <div class="topbar-right">
+            <div class="admin-badge">
+                <div class="admin-dot"></div>
+                Admin
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- STATS ROW -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-card-icon">👥</div>
+                <div class="stat-card-value" th:text="${totalUsers}">0</div>
+                <div class="stat-card-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon">🌿</div>
+                <div class="stat-card-value" th:text="${totalFarmers}">0</div>
+                <div class="stat-card-label">Farmers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon">🛒</div>
+                <div class="stat-card-value" th:text="${totalCustomers}">0</div>
+                <div class="stat-card-label">Customers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon">⛔</div>
+                <div class="stat-card-value" th:text="${inactiveUsers}">0</div>
+                <div class="stat-card-label">Inactive</div>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls-bar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search by name, email..."/>
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" data-role="ALL">All</button>
+                <button class="filter-btn" data-role="ADMIN">Admin</button>
+                <button class="filter-btn" data-role="FARMER">Farmer</button>
+                <button class="filter-btn" data-role="CUSTOMER">Customer</button>
+                <button class="filter-btn" data-role="B2B">B2B</button>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-wrap">
+            <div class="table-header">
+                <div class="table-header-title">All Users</div>
+                <div class="table-header-count" id="userCount"
+                     th:text="${#lists.size(users)} + ' users'">0 users</div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state" th:if="${#lists.isEmpty(users)}">
+                <div class="empty-icon">👥</div>
+                <div class="empty-text">No users found</div>
+            </div>
+
+            <table th:if="${!#lists.isEmpty(users)}">
+                <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}"
+                    th:data-role="${user.role}"
+                    th:data-user-id="${user.id}"
+                    th:data-joined="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">
+
+                    <!-- User Cell -->
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar"
+                                 th:text="${#strings.substring(user.fullName, 0, 1)}">A</div>
+                            <div>
+                                <div class="user-name" th:text="${user.fullName}">Full Name</div>
+                                <div class="user-email" th:text="${user.email}">email@example.com</div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Role Badge -->
+                    <td>
+                <span th:class="${'badge badge-' + #strings.toLowerCase(user.role)}"
+                      th:text="${user.role}">ROLE</span>
+                    </td>
+
+                    <!-- Joined Date -->
+                    <td th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">01 Jan 2025</td>
+
+                    <!-- Status Toggle -->
+                    <td>
+                        <div class="status-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox"
+                                       th:checked="${user.isActive}"
+                                       th:data-user-id="${user.id}"/>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span th:class="${'status-label ' + (user.isActive ? 'active' : 'inactive')}"
+                                  th:text="${user.isActive ? 'Active' : 'Inactive'}">Active</span>
+                        </div>
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+                        <div class="action-group">
+                            <button class="action-btn action-btn-view">View</button>
+                            <button class="action-btn action-btn-delete"
+                                    th:data-user-id="${user.id}">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination" th:if="${totalPages > 1}">
+                <button class="page-btn"
+                        th:each="i : ${#numbers.sequence(1, totalPages)}"
+                        th:text="${i}"
+                        th:classappend="${i == currentPage ? 'active' : ''}">1</button>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+</main>
+
+<!-- ── VIEW USER MODAL ── -->
+<div class="modal-overlay" id="viewModal">
+    <div class="modal">
+        <button class="modal-close">✕</button>
+        <div class="modal-title">User Details</div>
+        <div class="modal-sub">Viewing registered user information</div>
+        <div class="modal-field">
+            <span class="modal-label">Full Name</span>
+            <div class="modal-value" id="modalName">—</div>
+        </div>
+        <div class="modal-field">
+            <span class="modal-label">Email</span>
+            <div class="modal-value" id="modalEmail">—</div>
+        </div>
+        <div class="modal-field">
+            <span class="modal-label">Role</span>
+            <div class="modal-value" id="modalRole">—</div>
+        </div>
+        <div class="modal-field">
+            <span class="modal-label">Status</span>
+            <div class="modal-value" id="modalStatus">—</div>
+        </div>
+        <div class="modal-field">
+            <span class="modal-label">Joined</span>
+            <div class="modal-value" id="modalJoined">—</div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── DELETE CONFIRM MODAL ── -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <button class="modal-close">✕</button>
+        <div class="modal-title">Delete User</div>
+        <div class="modal-sub">Are you sure you want to delete <strong id="deleteUserName"></strong>? This cannot be undone.</div>
+        <div class="modal-actions">
+            <button class="btn-modal-primary" id="confirmDelete">Yes, Delete</button>
+            <button class="btn-modal-cancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">
+    <span class="toast-icon">✅</span>
+    <span class="toast-msg">Action completed</span>
+</div>
+
+<script th:src="@{/js/user-management.js}"></script>
+</body>
+</html>

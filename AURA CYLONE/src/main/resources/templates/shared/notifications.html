@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Notifications — Aura Ceylon</title>
+    <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        .page-wrap{max-width:980px;margin:0 auto;padding:2.5rem;}
+        .page-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.75rem;}
+        .page-title{font-family:var(--font-display);font-size:2.288rem;font-weight:700;color:var(--gold2);}
+        .page-sub{color:var(--text2);font-size:1.037rem;margin-top:.25rem;}
+
+        .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.75rem;}
+        .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;}
+        .stat .l{font-size:0.82rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.35rem;}
+        .stat .v{font-size:1.56rem;font-weight:600;color:var(--gold2);font-family:'DM Mono',monospace;}
+
+        .actions-bar{display:flex;justify-content:flex-end;gap:.6rem;margin-bottom:1rem;}
+        .btn{padding:.5rem 1rem;border-radius:8px;font-size:0.952rem;text-decoration:none;border:1px solid var(--border2);color:var(--text2);background:transparent;cursor:pointer;font-family:inherit;}
+        .btn:hover{color:var(--gold2);border-color:var(--gold-dim);}
+        .btn.primary{background:var(--gold);color:#1a1208;border-color:var(--gold);font-weight:600;}
+
+        .empty{background:var(--surface);border:1px dashed var(--border2);border-radius:14px;text-align:center;padding:3.5rem 2rem;}
+        .empty .icon{font-size:3.12rem;opacity:.55;margin-bottom:.8rem;}
+        .empty h3{font-family:var(--font-display);font-size:1.56rem;color:var(--text2);margin-bottom:.4rem;}
+        .empty p{color:var(--muted);font-size:1.074rem;}
+
+        .n-list{display:flex;flex-direction:column;gap:.6rem;}
+        .n-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.15rem;display:flex;gap:.9rem;align-items:flex-start;}
+        .n-card.unread{border-left:3px solid var(--gold2);background:var(--surface2);}
+        .n-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.08rem;flex-shrink:0;}
+        .n-icon.INFO   {background:#4a8fcc20;color:var(--blue);}
+        .n-icon.SUCCESS{background:#4caf8220;color:var(--green);}
+        .n-icon.WARNING{background:#e8a84c20;color:var(--amber);}
+        .n-icon.ERROR  {background:#e0555520;color:var(--danger);}
+        .n-body{flex:1;min-width:0;}
+        .n-top{display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.2rem;}
+        .n-title{font-weight:600;color:var(--text);font-size:1.159rem;}
+        .n-time{font-size:0.854rem;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;}
+        .n-msg{color:var(--text2);font-size:1.037rem;line-height:1.55;white-space:pre-line;}
+        .n-actions{margin-top:.55rem;display:flex;gap:.5rem;flex-wrap:wrap;}
+        .n-link{color:var(--gold2);font-size:0.915rem;text-decoration:none;border:1px solid var(--gold-dim);padding:.3rem .7rem;border-radius:6px;}
+        .n-link:hover{background:var(--gold-dim);}
+        .n-mark{background:none;border:1px solid var(--border2);color:var(--muted);font-size:0.878rem;padding:.3rem .7rem;border-radius:6px;cursor:pointer;font-family:inherit;}
+        .n-mark:hover{color:var(--gold2);border-color:var(--gold-dim);}
+
+        .unread-dot{width:7px;height:7px;background:var(--gold2);border-radius:50%;margin-left:.35rem;display:inline-block;}
+    </style>
+</head>
+<body>
+<nav sec:authorize="hasRole('CUSTOMER')" th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+<nav sec:authorize="!hasRole('CUSTOMER')" class="cx-topnav" aria-label="Main navigation">
+    <a class="cx-nav-brand" th:href="@{/}">
+        <span class="cx-nav-leaf" aria-hidden="true">🌿</span>
+        <span class="cx-nav-title">Aura Ceylon</span>
+    </a>
+    <div class="cx-nav-group">
+        <a class="cx-nav-pill" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">🏠 Dashboard</a>
+        <a class="cx-nav-pill" sec:authorize="hasRole('FARMER')" th:href="@{/farmer/dashboard}">🏠 Dashboard</a>
+        <a class="cx-nav-pill" sec:authorize="hasRole('BULK_BUYER')" th:href="@{/b2b/dashboard}">🏠 Dashboard</a>
+        <form th:action="@{/logout}" method="post" class="cx-nav-logout-form">
+            <button type="submit" class="cx-nav-pill cx-nav-pill--logout">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-title">🔔 Notifications</div>
+            <div class="page-sub">Platform updates addressed to your account</div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="l">Total</div>      <div class="v" th:text="${#lists.size(notifications)}">0</div></div>
+        <div class="stat"><div class="l">Unread</div>     <div class="v" th:text="${unreadCount}">0</div></div>
+    </div>
+
+    <div class="actions-bar" th:if="${unreadCount > 0}">
+        <form th:action="@{/notifications/mark-all-read}" method="post" style="margin:0;">
+            <button type="submit" class="btn primary">✓ Mark all as read</button>
+        </form>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(notifications)}">
+        <div class="icon">🔕</div>
+        <h3>No notifications yet</h3>
+        <p>When admins act on your submissions, orders, or requests, updates will show up here.</p>
+    </div>
+
+    <div class="n-list" th:unless="${#lists.isEmpty(notifications)}">
+        <div th:each="n : ${notifications}"
+             th:classappend="${!n.read} ? ' unread'"
+             class="n-card">
+            <div class="n-icon" th:classappend="${n.type.name()}"
+                 th:text="${n.type.name() == 'SUCCESS' ? '✓' : (n.type.name() == 'WARNING' ? '!' : (n.type.name() == 'ERROR' ? '✗' : 'i'))}">i</div>
+            <div class="n-body">
+                <div class="n-top">
+                    <div class="n-title">
+                        <span th:text="${n.title}">Notification title</span>
+                        <span class="unread-dot" th:if="${!n.read}"></span>
+                    </div>
+                    <div class="n-time" th:text="${#temporals.format(n.createdAt,'dd MMM yyyy, HH:mm')}">—</div>
+                </div>
+                <div class="n-msg" th:text="${n.message}">Details…</div>
+                <div class="n-actions">
+                    <a th:if="${n.linkUrl != null and !#strings.isEmpty(n.linkUrl)}"
+                       th:href="${n.linkUrl}" class="n-link">Open →</a>
+                    <form th:if="${!n.read}"
+                          th:action="@{'/notifications/' + ${n.id} + '/read'}"
+                          method="post" style="margin:0;">
+                        <button type="submit" class="n-mark">Mark as read</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

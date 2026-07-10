@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Welcome to Premium — Aura Ceylon</title>
+    <link rel="stylesheet" th:href="@{/css/membership.css}"/>
+</head>
+<body>
+
+<nav class="topbar">
+    <div class="brand">🌿 Aura Ceylon</div>
+</nav>
+
+<div class="page">
+    <div class="success-wrapper">
+        <div class="success-icon">👑</div>
+        <h1 class="success-title">Welcome to <span>Premium</span>!</h1>
+        <p class="success-sub">Your membership is now active. Enjoy your exclusive benefits.</p>
+
+        <div class="success-details">
+            <div class="detail-row">
+                <span class="detail-label">Transaction ID</span>
+                <span class="detail-value txn" th:text="${txn}">TXN-XXXXXXXX</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Plan</span>
+                <span class="detail-value" th:text="${membership.plan}">MONTHLY</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Amount Paid</span>
+                <span class="detail-value" th:text="'LKR ' + ${#numbers.formatDecimal(membership.amountPaid, 1, 'COMMA', 2, 'POINT')}">LKR 0</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Valid Until</span>
+                <span class="detail-value" th:text="${#temporals.format(membership.expiresAt, 'dd MMM yyyy')}">Date</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="detail-value status-active">✅ Active</span>
+            </div>
+        </div>
+
+        <div class="success-benefits">
+            <div class="benefit-item">✅ 5% discount on orders unlocked</div>
+            <div class="benefit-item">✅ Priority processing enabled</div>
+            <div class="benefit-item">✅ Premium badge added to your profile</div>
+            <div class="benefit-item">✅ Early batch access activated</div>
+        </div>
+
+        <div class="success-actions">
+            <a href="/shop" class="btn-primary">Continue Shopping →</a>
+            <a href="/membership" class="btn-secondary">View Membership</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title th:text="'Aura Ceylon — ' + ${batch.batchCode}">Aura Ceylon — Batch Detail</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; display:flex; }
+
+        /* SIDEBAR */
+        .sidebar { width:var(--sidebar-w); background:linear-gradient(180deg,#0a1a0f,#0e1a12); border-right:1px solid var(--border2); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
+        .sidebar-brand { padding:1.5rem 1.25rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.75rem; }
+        .brand-logo { width:38px; height:38px; border-radius:10px; overflow:hidden; border:1px solid var(--gold-dim); flex-shrink:0; }
+        .brand-logo img { width:100%; height:100%; object-fit:cover; }
+        .brand-info .brand-name { font-family:var(--font-display); font-size:1.134rem; font-weight:700; color:var(--gold2); line-height:1; }
+        .brand-info .brand-role { font-size:0.82rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:.15rem; }
+        .sidebar-nav { flex:1; padding:1rem 0; }
+        .nav-section-label { font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; padding:.75rem 1.25rem .4rem; }
+        .nav-item { display:flex; align-items:center; gap:.7rem; padding:.6rem 1.25rem; transition:all .2s; border-left:2px solid transparent; text-decoration:none; color:var(--muted); font-size:1rem; }
+        .nav-item:hover { background:#ffffff05; color:var(--text2); border-left-color:var(--border2); }
+        .nav-item.active { background:linear-gradient(90deg,#c9a84c12,transparent); color:var(--gold2); border-left-color:var(--gold); }
+        .nav-icon { font-size:1.098rem; width:18px; text-align:center; }
+        .sidebar-footer { padding:1rem 1.25rem; border-top:1px solid var(--border); }
+        .logout-btn { display:flex; align-items:center; gap:.6rem; width:100%; padding:.6rem .85rem; background:#e74c3c12; border:1px solid #e74c3c25; border-radius:8px; color:#e74c3c; font-family:var(--font-sans); font-size:0.952rem; cursor:pointer; text-decoration:none; }
+        .logout-btn:hover { background:#e74c3c20; }
+
+        /* MAIN */
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+        .topbar { height:60px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 1.75rem; gap:.75rem; position:sticky; top:0; z-index:50; }
+        .topbar-title { font-family:var(--font-display); font-size:1.242rem; font-weight:600; color:var(--text); }
+        .breadcrumb { font-size:0.891rem; color:var(--muted); display:flex; align-items:center; gap:.4rem; }
+        .breadcrumb a { color:var(--muted); text-decoration:none; }
+        .breadcrumb a:hover { color:var(--gold); }
+        .topbar-actions { margin-left:auto; display:flex; align-items:center; gap:.75rem; }
+        .admin-profile { display:flex; align-items:center; gap:.6rem; padding:.3rem .75rem; background:var(--surface3); border:1px solid var(--border2); border-radius:8px; }
+        .profile-avatar { width:26px; height:26px; border-radius:6px; background:linear-gradient(135deg,var(--green2),var(--green3)); display:flex; align-items:center; justify-content:center; font-size:0.854rem; font-weight:600; color:var(--gold2); }
+        .profile-name { font-size:0.952rem; color:var(--text2); }
+
+        /* PAGE */
+        .page-content { padding:1.75rem; flex:1; }
+
+        .detail-layout { display:grid; grid-template-columns:1fr 300px; gap:1.25rem; align-items:start; }
+
+        /* HERO */
+        .batch-hero { background:var(--surface); border:1px solid var(--border2); border-radius:14px; padding:1.5rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; animation:fadeUp .35s ease both; }
+        .hero-left { display:flex; align-items:center; gap:1.25rem; }
+        .hero-icon { width:56px; height:56px; border-radius:14px; background:linear-gradient(135deg,var(--green),var(--green3)); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:1.664rem; }
+        .hero-code { font-family:'DM Mono',monospace; font-size:1.456rem; color:var(--gold2); font-weight:500; }
+        .hero-spice { font-size:1.037rem; color:var(--text2); margin-top:.2rem; }
+        .hero-date { font-size:0.878rem; color:var(--muted); margin-top:.15rem; }
+        .hero-right { text-align:right; }
+        .hero-profit { font-family:var(--font-display); font-size:2.08rem; font-weight:700; }
+        .hero-profit.positive { color:var(--green-light); }
+        .hero-profit.negative { color:var(--danger); }
+        .hero-profit-label { font-size:0.82rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-top:.15rem; }
+
+        /* CARDS */
+        .card { background:var(--surface); border:1px solid var(--border2); border-radius:14px; overflow:hidden; margin-bottom:1.25rem; animation:fadeUp .4s ease .1s both; }
+        .card-header { padding:.9rem 1.3rem; border-bottom:1px solid var(--border); background:var(--surface2); }
+        .card-title { font-size:0.976rem; font-weight:600; color:var(--text2); }
+        .card-body { padding:1.3rem; }
+
+        /* DETAIL ROWS */
+        .detail-row { display:flex; justify-content:space-between; align-items:center; padding:.55rem 0; border-bottom:1px solid var(--border); font-size:0.976rem; }
+        .detail-row:last-child { border-bottom:none; }
+        .detail-row .d-label { color:var(--muted); font-size:0.915rem; }
+        .detail-row .d-value { color:var(--text); font-family:'DM Mono',monospace; font-size:0.915rem; text-align:right; max-width:55%; }
+        .detail-row .d-value.highlight { color:var(--gold2); }
+        .detail-row .d-value.green { color:var(--green-light); }
+        .detail-row .d-value.red { color:var(--danger); }
+
+        /* QR PANEL */
+        .qr-card { background:var(--surface); border:1px solid var(--border2); border-radius:14px; overflow:hidden; position:sticky; top:76px; animation:fadeUp .4s ease .2s both; }
+        .qr-header { padding:.9rem 1.3rem; border-bottom:1px solid var(--border); background:linear-gradient(135deg,var(--green),var(--green2)); }
+        .qr-title { font-size:0.976rem; font-weight:600; color:var(--gold2); }
+        .qr-body { padding:1.3rem; text-align:center; }
+        .qr-img-wrap { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:1rem; margin-bottom:1rem; display:inline-block; }
+        .qr-img-wrap img { width:180px; height:180px; display:block; }
+        .qr-no-image { width:180px; height:180px; background:var(--surface3); border:2px dashed var(--border2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:0.915rem; text-align:center; padding:1rem; }
+        .qr-desc { font-size:0.878rem; color:var(--muted); margin-bottom:1rem; line-height:1.5; }
+        .qr-code-text { font-family:'DM Mono',monospace; font-size:0.915rem; color:var(--gold); background:var(--surface3); border:1px solid var(--border2); border-radius:6px; padding:.4rem .75rem; margin-bottom:1rem; word-break:break-all; }
+
+        .btn-outline { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem 1rem; border:1px solid var(--border2); border-radius:8px; color:var(--text2); font-family:var(--font-sans); font-size:0.915rem; text-decoration:none; transition:all .2s; width:100%; justify-content:center; margin-bottom:.5rem; }
+        .btn-outline:hover { border-color:var(--gold-dim); color:var(--gold); }
+        .btn-back { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem 1rem; border:1px solid var(--border2); border-radius:8px; color:var(--text2); font-family:var(--font-sans); font-size:0.952rem; text-decoration:none; transition:all .2s; }
+        .btn-back:hover { border-color:var(--muted); }
+
+        .badge { display:inline-flex; align-items:center; gap:.25rem; padding:.18rem .55rem; border-radius:20px; font-size:0.82rem; font-weight:600; }
+        .badge-green { background:#27ae6015; color:var(--green-light); border:1px solid #27ae6030; }
+        .badge-muted { background:#ffffff08; color:var(--muted); border:1px solid var(--border2); }
+
+        .notes-box { background:var(--surface3); border:1px solid var(--border); border-radius:8px; padding:.85rem; font-size:0.976rem; color:var(--text2); line-height:1.6; }
+
+        @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Logo"></div>
+        <div class="brand-info">
+            <div class="brand-name">Aura Ceylon</div>
+            <div class="brand-role">Admin Portal</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span class="nav-icon">📊</span> Dashboard</a>
+        <div class="nav-section-label">Orders</div>
+        <a class="nav-item" href="#"><span class="nav-icon">🛒</span> Retail Orders</a>
+        <a class="nav-item" href="#"><span class="nav-icon">🚢</span> Bulk Requests</a>
+        <div class="nav-section-label">Inventory</div>
+        <a class="nav-item" href="#"><span class="nav-icon">🌿</span> Products</a>
+        <a class="nav-item active" th:href="@{/admin/batches}"><span class="nav-icon">📦</span> Batches</a>
+        <a class="nav-item" href="#"><span class="nav-icon">🌾</span> Farmers</a>
+        <div class="nav-section-label">Finance</div>
+        <a class="nav-item" href="#"><span class="nav-icon">💰</span> Payments</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/users}"><span class="nav-icon">👥</span> Users</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title" th:text="${batch.batchCode}">BATCH-2026-001</div>
+        <div class="breadcrumb">
+            <span>›</span>
+            <a th:href="@{/admin/batches}">Batches</a>
+            <span>›</span>
+            <span style="color:var(--text2);" th:text="${batch.batchCode}">Detail</span>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn-back" th:href="@{/admin/batches}">← Back to Batches</a>
+            <div class="admin-profile">
+                <div class="profile-avatar">AD</div>
+                <span class="profile-name">Admin</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-content">
+
+        <!-- HERO -->
+        <div class="batch-hero">
+            <div class="hero-left">
+                <div class="hero-icon">📦</div>
+                <div>
+                    <div class="hero-code" th:text="${batch.batchCode}">BATCH-2026-001</div>
+                    <div class="hero-spice" th:text="${batch.submission.spiceName} + ' · ' + ${batch.quantityKg} + ' kg'">Cinnamon · 50 kg</div>
+                    <div class="hero-date" th:text="'Created: ' + ${#temporals.format(batch.createdAt, 'dd MMMM yyyy, HH:mm')}">Created: 01 January 2026</div>
+                    <div style="margin-top:.6rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+                        <span th:with="st=${batch.status != null ? batch.status.name() : 'AVAILABLE'}"
+                              th:style="${st == 'AVAILABLE' ? 'background:#27ae6015;color:#4caf7d;border:1px solid #27ae6030;' : (st == 'LOW_STOCK' ? 'background:#e8a84c15;color:#e8a84c;border:1px solid #e8a84c40;' : (st == 'OUT_OF_STOCK' ? 'background:#e0555515;color:#e05555;border:1px solid #e0555540;' : 'background:#56706820;color:#a8bdb8;border:1px solid #56706840;'))}"
+                              style="padding:.18rem .65rem;border-radius:20px;font-size:0.854rem;font-weight:600;"
+                              th:text="${st == 'AVAILABLE' ? '✓ Available' : (st == 'LOW_STOCK' ? '⚠ Low stock' : (st == 'OUT_OF_STOCK' ? '✗ Out of stock' : '🗄 Archived'))}">
+                            ✓ Available
+                        </span>
+                        <span th:if="${remaining != null}" style="font-size:0.878rem;color:var(--muted);"
+                              th:text="${remaining} + ' sachets remaining'">0 sachets remaining</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-layout">
+            <!-- LEFT -->
+            <div>
+                <!-- Farmer Submission -->
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🌾 Farmer Submission</div></div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <span class="d-label">Farmer</span>
+                            <span class="d-value highlight" th:text="${batch.submission.farmer.fullName}">Farmer Name</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Spice</span>
+                            <span class="d-value" th:text="${batch.submission.spiceName}">Cinnamon</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Category</span>
+                            <span class="d-value" th:text="${batch.submission.category}">Spices</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Region</span>
+                            <span class="d-value" th:text="${batch.submission.region}">Matale</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Harvest Date</span>
+                            <span class="d-value" th:text="${#temporals.format(batch.submission.harvestDate, 'dd MMM yyyy')}">01 Jan 2026</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Farmer's Price/kg</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.submission.pricePerKg, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Quantity</span>
+                            <span class="d-value highlight" th:text="${batch.quantityKg} + ' kg'">0 kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Breakdown -->
+                <div class="card">
+                    <div class="card-header"><div class="card-title">💰 Financial Breakdown</div></div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <span class="d-label">Supply Value (Farmer Price × Qty)</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.submission.pricePerKg.multiply(batch.quantityKg), 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Commission Retained (15%)</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.commissionAmount, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Farmer Payable</span>
+                            <span class="d-value green" th:text="'LKR ' + ${#numbers.formatDecimal(batch.submission.pricePerKg.multiply(batch.quantityKg).subtract(batch.commissionAmount), 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Processing Cost</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.processingCost, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Packaging Cost</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.packagingCost, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Total Cost</span>
+                            <span class="d-value highlight" th:text="'LKR ' + ${#numbers.formatDecimal(batch.totalCost, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Selling Price / kg</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.sellingPricePerKg, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="d-label">Expected Revenue</span>
+                            <span class="d-value" th:text="'LKR ' + ${#numbers.formatDecimal(batch.sellingPricePerKg.multiply(batch.quantityKg), 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lab Results & Notes -->
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🔬 Lab Results & Notes</div></div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <span class="d-label">Lab Status</span>
+                            <span>
+                                <span class="badge badge-green" th:if="${batch.labResults != null and !batch.labResults.isEmpty()}">✓ Completed</span>
+                                <span class="badge badge-muted" th:unless="${batch.labResults != null and !batch.labResults.isEmpty()}">Pending</span>
+                            </span>
+                        </div>
+                        <div th:if="${batch.labResults != null and !batch.labResults.isEmpty()}" style="margin-top:.85rem;">
+                            <div style="font-size:0.83rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.4rem;">Lab Results</div>
+                            <div class="notes-box" th:text="${batch.labResults}">Lab result text here</div>
+                        </div>
+                        <div th:if="${batch.notes != null and !batch.notes.isEmpty()}" style="margin-top:.85rem;">
+                            <div style="font-size:0.83rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.4rem;">Notes</div>
+                            <div class="notes-box" th:text="${batch.notes}">Notes text here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: QR -->
+            <div>
+                <div class="qr-card">
+                    <div class="qr-header"><div class="qr-title">📱 QR Traceability Code</div></div>
+                    <div class="qr-body">
+                        <div class="qr-img-wrap">
+                            <img th:if="${batch.qrCodePath != null}" th:src="${batch.qrCodePath}" alt="QR Code">
+                            <div class="qr-no-image" th:unless="${batch.qrCodePath != null}">
+                                QR code generation failed or pending
+                            </div>
+                        </div>
+                        <div class="qr-code-text" th:text="${batch.batchCode}">BATCH-2026-001</div>
+                        <div class="qr-desc">
+                            Scan this QR code to trace the origin, farmer, and batch details of this spice consignment.
+                        </div>
+                        <a class="btn-outline" th:if="${batch.qrCodePath != null}"
+                           th:href="@{/qr/batch/{id}(id=${batch.id})}">
+                            ⬇ Download QR Code
+                        </a>
+                        <a class="btn-outline" th:href="@{/trace/{code}(code=${batch.batchCode})}" target="_blank">
+                            🔗 View Public Trace Page
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

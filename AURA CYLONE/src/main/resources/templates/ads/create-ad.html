@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Create Advertisement — Aura Ceylon</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; }
+        nav { background:rgba(6,9,10,.95); border-bottom:1px solid var(--border2); display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:64px; }
+        .nav-brand { font-family:var(--font-display); font-size:1.296rem; font-weight:700; color:var(--gold2); text-decoration:none; }
+        .nav-links { display:flex; gap:1.5rem; }
+        .nav-links a { color:var(--muted); font-size:1rem; text-decoration:none; }
+        .nav-links a:hover { color:var(--gold2); }
+        .page { max-width:700px; margin:0 auto; padding:2.5rem; }
+        .page-title { font-family:var(--font-display); font-size:2.08rem; font-weight:700; color:var(--gold2); margin-bottom:.3rem; }
+        .page-sub { color:var(--text2); font-size:1.037rem; margin-bottom:2rem; }
+        .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2rem; }
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        .form-group { display:flex; flex-direction:column; gap:.4rem; }
+        .form-group.full { grid-column:1/-1; }
+        label { font-size:0.878rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+        input, textarea, select { background:var(--surface2); border:1px solid var(--border2); border-radius:9px; padding:.65rem .9rem; color:var(--text); font-family:var(--font-sans); font-size:1.074rem; outline:none; transition:border-color .2s; width:100%; }
+        input:focus, textarea:focus, select:focus { border-color:#c9a84c40; }
+        textarea { resize:vertical; min-height:80px; }
+        .field-hint { font-size:0.878rem; color:var(--muted); margin-top:.2rem; }
+
+        /* Duration cards */
+        .duration-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; }
+        .duration-opt { display:none; }
+        .duration-lbl { display:flex; flex-direction:column; align-items:center; gap:.3rem; padding:1rem; border-radius:12px; border:1px solid var(--border2); background:var(--surface2); cursor:pointer; transition:all .2s; text-align:center; }
+        .duration-lbl:hover { border-color:var(--gold-dim); }
+        .duration-opt:checked + .duration-lbl { border-color:var(--gold); background:var(--gold-dim); }
+        .dur-days { font-size:1.296rem; font-weight:700; color:var(--gold2); }
+        .dur-label { font-size:0.878rem; color:var(--muted); }
+        .dur-fee { font-size:1.037rem; color:var(--green); font-weight:600; }
+
+        .submit-btn { width:100%; padding:.9rem; border-radius:10px; background:linear-gradient(135deg,var(--teal),var(--teal2)); border:1px solid var(--teal2); color:var(--gold2); font-family:var(--font-sans); font-weight:600; font-size:1.098rem; cursor:pointer; margin-top:1.5rem; transition:all .25s; }
+        .submit-btn:hover { filter:brightness(1.1); }
+
+        .flash-success { background:#4caf8215; border:1px solid #4caf8240; color:var(--green); border-radius:10px; padding:.75rem 1rem; margin-bottom:1.5rem; font-size:1.013rem; }
+        .flash-error { background:#e0555515; border:1px solid #e0555540; color:#e8a0a0; border-radius:10px; padding:.75rem 1rem; margin-bottom:1.5rem; font-size:1.013rem; }
+        .section-label { font-size:0.878rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:1.25rem 0 .75rem; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/" class="nav-brand">🌿 Aura Ceylon</a>
+    <div class="nav-links">
+        <a th:href="@{/shop}">Shop</a>
+        <a th:href="@{/logout}">Sign Out</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-title">📢 Create Advertisement</div>
+    <p class="page-sub">Promote your products to thousands of spice buyers on Aura Ceylon</p>
+
+    <div th:if="${success}" class="flash-success" th:text="${success}"></div>
+    <div th:if="${error}" class="flash-error" th:text="${error}"></div>
+
+    <div class="panel">
+        <form th:action="@{/ads/create}" method="post" enctype="multipart/form-data">
+            <div class="form-grid">
+                <!-- Ad title -->
+                <div class="form-group full">
+                    <label>Advertisement Title *</label>
+                    <input type="text" name="title"
+                           placeholder="e.g. Premium Ceylon Cinnamon — Direct from Farm" required>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group full">
+                    <label>Description *</label>
+                    <textarea name="description"
+                              placeholder="Describe what you're promoting — product details, special offers, why buyers should choose you..."></textarea>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select name="category" required>
+                        <option value="" disabled selected>Select category</option>
+                        <option value="Whole Spices">Whole Spices</option>
+                        <option value="Ground Spices">Ground Spices</option>
+                        <option value="Seeds">Seeds</option>
+                        <option value="Roots &amp; Barks">Roots &amp; Barks</option>
+                        <option value="Herbs &amp; Leaves">Herbs &amp; Leaves</option>
+                        <option value="General">General / Other</option>
+                    </select>
+                </div>
+
+                <!-- Banner image -->
+                <div class="form-group">
+                    <label>Banner Image *</label>
+                    <input type="file" name="banner" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                    <div class="field-hint">Required — JPG, PNG, GIF, or WebP (max 10MB). Shown in the shop pop-up and featured strip.</div>
+                </div>
+            </div>
+
+            <!-- Duration selector -->
+            <div class="section-label">Select Duration & Pay</div>
+            <div class="duration-grid">
+                <div th:each="dur : ${durations}">
+                    <input class="duration-opt" type="radio" name="duration"
+                           th:id="${dur.name()}"
+                           th:value="${dur.name()}"
+                           th:checked="${dur.name() == 'DAYS_7'}">
+                    <label class="duration-lbl" th:for="${dur.name()}">
+                        <span class="dur-days" th:text="${dur.days} + ' Days'">7 Days</span>
+                        <span class="dur-label">Boost listing</span>
+                        <span class="dur-fee" th:text="'Rs. ' + ${dur.fee}">Rs. 299</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="field-hint" style="margin-top:.75rem; text-align:center;">
+                💳 Payment is simulated — no real card needed. Ad goes live after admin approval.
+            </div>
+
+            <button type="submit" class="submit-btn">
+                📤 Submit Advertisement for Review
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

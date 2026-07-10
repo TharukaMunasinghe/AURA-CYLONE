@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Bulk Buyer Dashboard</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;display:flex;}
+        .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0a1a0f,#0e1a12);border-right:1px solid var(--border2);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+        .sidebar-brand{padding:1.5rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;}
+        .brand-logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--green2),var(--green3));display:flex;align-items:center;justify-content:center;font-size:1.188rem;}
+        .brand-name{font-family:var(--font-display);font-size:1.134rem;font-weight:700;color:var(--gold2);line-height:1;}
+        .brand-role{font-size:0.82rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.15rem;}
+        .sidebar-nav{flex:1;padding:1rem 0;}
+        .nav-section-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;padding:0.75rem 1.25rem 0.4rem;}
+        .nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.6rem 1.25rem;transition:all 0.2s;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:1rem;}
+        .nav-item:hover{background:#ffffff05;color:var(--text2);border-left-color:var(--border2);}
+        .nav-item.active{background:linear-gradient(90deg,#c9a84c12,transparent);color:var(--gold2);border-left-color:var(--gold);}
+        .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);}
+        .logout-btn{display:flex;align-items:center;gap:0.6rem;width:100%;padding:0.6rem 0.85rem;background:#e74c3c12;border:1px solid #e74c3c25;border-radius:8px;color:#e74c3c;font-size:0.952rem;cursor:pointer;text-decoration:none;}
+        .logout-btn:hover{background:#e74c3c20;}
+        .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+        .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.75rem;gap:1rem;position:sticky;top:0;z-index:50;}
+        .topbar-title{font-family:var(--font-display);font-size:1.242rem;font-weight:600;color:var(--text);}
+        .admin-profile{display:flex;align-items:center;gap:0.6rem;padding:0.3rem 0.75rem;background:var(--surface3);border:1px solid var(--border2);border-radius:8px;margin-left:auto;}
+        .profile-avatar{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--green2),var(--green3));display:flex;align-items:center;justify-content:center;font-size:0.854rem;font-weight:600;color:var(--gold2);}
+        .profile-name{font-size:0.952rem;color:var(--text2);}
+        .page-content{padding:1.75rem;flex:1;}
+        .banner{padding:0.85rem 1.1rem;border-radius:10px;margin-bottom:1.25rem;font-size:1.037rem;}
+        .banner-success{background:#27ae6015;border:1px solid #27ae6040;color:var(--green-light);}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+        .stat-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.25rem;position:relative;overflow:hidden;}
+        .stat-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;}
+        .stat-value{font-family:var(--font-display);font-size:1.976rem;font-weight:700;color:var(--gold2);line-height:1;margin-bottom:0.4rem;}
+        .stat-sub{font-size:0.878rem;color:var(--muted);}
+        .stat-icon{position:absolute;top:1rem;right:1rem;font-size:1.56rem;opacity:0.2;}
+        .panel{background:var(--surface);border:1px solid var(--border2);border-radius:14px;overflow:hidden;margin-bottom:1rem;}
+        .panel-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+        .panel-title{font-size:1rem;font-weight:600;color:var(--text2);}
+        .btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1rem;border-radius:8px;font-family:var(--font-sans);font-size:0.976rem;font-weight:500;text-decoration:none;border:none;cursor:pointer;transition:all 0.2s;}
+        .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a1a0f;}
+        .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px #c9a84c30;}
+        .data-table{width:100%;border-collapse:collapse;}
+        .data-table th{padding:0.6rem 1.25rem;font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;text-align:left;background:var(--surface2);border-bottom:1px solid var(--border);}
+        .data-table td{padding:0.75rem 1.25rem;font-size:0.976rem;color:var(--text2);border-bottom:1px solid var(--border);}
+        .data-table tr:last-child td{border-bottom:none;}
+        .badge{display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.82rem;font-weight:600;}
+        .badge-pending{background:#c9a84c15;color:var(--gold2);border:1px solid #c9a84c30;}
+        .badge-approved{background:#27ae6015;color:var(--green-light);border:1px solid #27ae6030;}
+        .badge-rejected{background:#e74c3c15;color:#e74c3c;border:1px solid #e74c3c30;}
+        .badge-muted{background:#ffffff08;color:var(--muted);border:1px solid var(--border2);}
+        .empty-panel{padding:3rem;text-align:center;}
+        .empty-icon{font-size:2.08rem;opacity:0.25;margin-bottom:0.75rem;}
+        .empty-text{font-size:0.976rem;color:var(--muted);margin-bottom:1rem;}
+        .intro-card{background:linear-gradient(135deg,#1a4a3020,#c9a84c15);border:1px solid var(--gold-dim);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;}
+        .intro-title{font-family:var(--font-display);font-size:1.456rem;color:var(--gold2);margin-bottom:0.4rem;}
+        .intro-desc{font-size:1.037rem;color:var(--text2);line-height:1.6;}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">🏢</div>
+        <div>
+            <div class="brand-name">Aura Ceylon</div>
+            <div class="brand-role">Bulk Buyer</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item active" th:href="@{/b2b/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">Orders</div>
+        <a class="nav-item" th:href="@{/b2b/requests/new}"><span>➕</span> New Request</a>
+        <a class="nav-item" th:href="@{/b2b/requests}"><span>📋</span> My Requests</a>
+        <div class="nav-section-label">Marketplace</div>
+        <a class="nav-item" th:href="@{/shop}"><span>🌿</span> Browse Shop</a>
+        <a class="nav-item" th:href="@{/membership}"><span>⭐</span> Upgrade Plan</a>
+        <div class="nav-section-label">Inbox</div>
+        <a class="nav-item" th:href="@{/notifications}" style="position:relative;">
+            <span>🔔</span> Notifications
+            <span th:if="${notifUnread > 0}"
+                  th:text="${notifUnread}"
+                  style="margin-left:auto;background:#e05555;color:#fff;font-size:0.82rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;">0</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Bulk Buyer Dashboard</div>
+        <div class="admin-profile">
+            <div class="profile-avatar" th:text="${#strings.substring(user.fullName,0,1)}">B</div>
+            <span class="profile-name" th:text="${user.fullName}">Buyer</span>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <div class="banner banner-success" th:if="${success}" th:text="${success}"></div>
+
+        <div class="intro-card">
+            <div class="intro-title">Welcome, <span th:text="${user.fullName}">Buyer</span></div>
+            <div class="intro-desc">
+                Submit bulk purchase requests directly to our sourcing team. We will review your
+                requirement, match it with verified Sri Lankan farmers, and respond with a quote
+                within two business days.
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-value" th:text="${totalCount}">0</div>
+                <div class="stat-sub">All time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-label">Pending Review</div>
+                <div class="stat-value" th:text="${pendingCount}">0</div>
+                <div class="stat-sub">Awaiting admin</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Approved</div>
+                <div class="stat-value" th:text="${approvedCount}">0</div>
+                <div class="stat-sub">Quotes accepted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✗</div>
+                <div class="stat-label">Rejected</div>
+                <div class="stat-value" th:text="${rejectedCount}">0</div>
+                <div class="stat-sub">Declined</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📋 Recent Requests</div>
+                <a class="btn btn-primary" th:href="@{/b2b/requests/new}">➕ New Request</a>
+            </div>
+            <div class="empty-panel" th:if="${#lists.isEmpty(requests)}">
+                <div class="empty-icon">📦</div>
+                <div class="empty-text">You have not submitted any bulk requests yet.</div>
+                <a class="btn btn-primary" th:href="@{/b2b/requests/new}">Submit your first request</a>
+            </div>
+            <table class="data-table" th:if="${!#lists.isEmpty(requests)}">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Target Price</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${requests}">
+                    <td th:text="${r.productInterest}">Spice</td>
+                    <td th:text="${r.quantityRequired} + ' kg'">0 kg</td>
+                    <td th:text="'LKR ' + ${r.targetPricePerKg} + '/kg'">LKR 0</td>
+                    <td th:text="${r.preferredRegion ?: '—'}">—</td>
+                    <td>
+                        <span th:if="${r.status.name() == 'PENDING'}" class="badge badge-pending">⏳ Pending</span>
+                        <span th:if="${r.status.name() == 'REVIEWING'}" class="badge badge-pending">🔍 Reviewing</span>
+                        <span th:if="${r.status.name() == 'APPROVED'}" class="badge badge-approved">✓ Approved</span>
+                        <span th:if="${r.status.name() == 'FULFILLED'}" class="badge badge-approved">📦 Fulfilled</span>
+                        <span th:if="${r.status.name() == 'REJECTED'}" class="badge badge-rejected">✗ Rejected</span>
+                        <span th:if="${r.status.name() == 'CANCELLED'}" class="badge badge-muted">Cancelled</span>
+                    </td>
+                    <td th:text="${r.createdAt != null ? #temporals.format(r.createdAt, 'dd MMM yyyy') : '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

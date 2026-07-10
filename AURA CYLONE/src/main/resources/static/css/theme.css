@@ -1,0 +1,110 @@
+/* Aura Ceylon — global design tokens & readable typography */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Source+Sans+3:ital,opsz,wght@0,400..700;1,400..700&display=swap');
+
+:root {
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-mono: 'DM Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  /* Dark app shell — warm charcoal, not pure black */
+  --bg: #0a0d0c;
+  --surface: #121917;
+  --surface2: #171f1c;
+  --surface3: #1d2824;
+  --border: #2a352f;
+  --border2: #33423b;
+
+  /* Brand */
+  --gold: #b8923d;
+  --gold2: #d4b872;
+  --gold3: #e8d4a8;
+  --gold-light: #d9c48a;
+  --gold-dim: rgba(184, 146, 61, 0.14);
+  --gold-soft: rgba(184, 146, 61, 0.12);
+
+  --green: #1a4536;
+  --green2: #235c48;
+  --green3: #2d7058;
+  --green-light: #4caf7d;
+  --green-soft: rgba(35, 92, 72, 0.18);
+  --green-bright: #2d7a52;
+  --green-glow: #5cad88;
+  --green-forest: #1a4a34;
+  --green-deep: #060f0c;
+
+  /* Text */
+  --text: #e9eceb;
+  --text2: #b8c5bf;
+  --muted: #7a8f86;
+  --white: #f5f3ee;
+  --white-dim: rgba(245, 243, 238, 0.7);
+
+  /* Semantic */
+  --danger: #d9544a;
+  --warning: #d9a245;
+  --success: #3d9a6e;
+  --info: #5a9bc4;
+  --blue: #5a9bc4;
+  --red: #d9544a;
+
+  --teal: #1a4a44;
+  --teal2: #1e5c55;
+
+  --sidebar-w: 240px;
+
+  /* Light surfaces (shop, forms) */
+  --bg-light: #f7f6f2;
+  --surface-light: #ffffff;
+  --text-on-light: #1a211e;
+  --text-muted-light: #5c6560;
+  --border-light: #e4e1d8;
+}
+
+/* 18px root → larger, more comfortable UI text (all rem values scale) */
+html {
+  font-size: 112.5%;
+}
+
+@media (min-width: 1200px) {
+  html {
+    font-size: 118.75%;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+/* Default heading scale — larger for scanability */
+h1 { font-size: clamp(1.85rem, 2.8vw + 1rem, 2.55rem); }
+h2 { font-size: clamp(1.55rem, 2vw + 0.9rem, 2.1rem); }
+h3 { font-size: clamp(1.3rem, 1.4vw + 0.8rem, 1.65rem); }
+h4 { font-size: clamp(1.12rem, 1vw + 0.75rem, 1.35rem); }
+
+/* Forms: comfortable default size (page rules can still override) */
+input, textarea, select {
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

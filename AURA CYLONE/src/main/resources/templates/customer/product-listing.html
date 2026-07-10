@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Shop — Aura Ceylon Spices</title>
+    <link rel="stylesheet" th:href="@{/css/shop.css}"/>
+    <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+    <!-- QR code generator — used by the per-card "QR Traceable" modal -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <style>
+        /* ─── Make the QR pill an interactive button ─── */
+        .qr-tag{
+            cursor:pointer; border:1px solid transparent;
+            transition:all .15s;
+        }
+        .qr-tag:hover{
+            background:#c9a84c15; border-color:#c9a84c55; color:#c9a84c;
+        }
+
+        /* ─── QR MODAL (shop cards) ─── */
+        #qrShopOverlay{
+            display:none; position:fixed; inset:0; z-index:9998;
+            background:rgba(0,0,0,.72); backdrop-filter:blur(4px);
+        }
+        #qrShopModal{
+            display:none; position:fixed; top:50%; left:50%;
+            transform:translate(-50%,-50%) scale(.95);
+            opacity:0; z-index:9999; width:420px; max-width:92vw;
+            background:#0d1214; border:1px solid #c9a84c40; border-radius:20px;
+            box-shadow:0 30px 70px rgba(0,0,0,.75), 0 0 0 1px #c9a84c15;
+            overflow:hidden; font-family:var(--font-sans);
+            transition:opacity .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1);
+        }
+        #qrShopModal.is-open{ display:block; opacity:1; transform:translate(-50%,-50%) scale(1); }
+        #qrShopOverlay.is-open{ display:block; }
+
+        .qrm-topbar{height:3px; background:linear-gradient(90deg,transparent,#c9a84c,transparent);}
+        .qrm-head{
+            display:flex; align-items:center; justify-content:space-between;
+            padding:1.1rem 1.4rem .4rem;
+        }
+        .qrm-tag{
+            background:#c9a84c15; border:1px solid #c9a84c30; color:#c9a84c;
+            border-radius:20px; padding:.2rem .8rem; font-size:0.854rem;
+            font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+        }
+        .qrm-close{
+            background:none; border:none; color:#567068; cursor:pointer;
+            font-size:1.352rem; padding:.1rem .4rem; line-height:1;
+        }
+        .qrm-close:hover{color:#e8c96a;}
+
+        .qrm-body{padding:.25rem 1.4rem 1.25rem; text-align:center;}
+        .qrm-title{
+            font-family:var(--font-display); font-size:1.768rem;
+            font-weight:700; color:#e8c96a; margin:.4rem 0 .2rem;
+        }
+        .qrm-sub{font-size:0.952rem; color:#a8bdb8; margin-bottom:1rem;}
+
+        .qrm-qrwrap{
+            background:#fff; padding:14px; border-radius:14px;
+            display:inline-block; margin-bottom:1rem;
+            box-shadow:0 0 0 1px #c9a84c30, 0 8px 24px rgba(201,168,76,.08);
+        }
+        .qrm-qrwrap img, .qrm-qrwrap canvas{display:block; border-radius:4px;}
+
+        .qrm-url{
+            font-family:'DM Mono',monospace; font-size:0.878rem; color:#567068;
+            background:#0a1010; border:1px solid #1f3030; border-radius:8px;
+            padding:.5rem .7rem; margin:0 1.4rem; word-break:break-all; text-align:center;
+        }
+
+        .qrm-actions{
+            display:flex; gap:.6rem; padding:1rem 1.4rem 1.4rem;
+        }
+        .qrm-btn{
+            flex:1; padding:.72rem; border-radius:9px;
+            font-size:1rem; font-weight:600; text-decoration:none;
+            text-align:center; cursor:pointer; border:1px solid transparent;
+            font-family:var(--font-sans); transition:all .15s;
+        }
+        .qrm-btn-primary{
+            background:linear-gradient(135deg,#c9a84c,#e8c96a); color:#000;
+        }
+        .qrm-btn-primary:hover{ filter:brightness(1.08); }
+        .qrm-btn-outline{
+            background:transparent; border-color:#1f3030; color:#a8bdb8;
+        }
+        .qrm-btn-outline:hover{ border-color:#e8c96a; color:#e8c96a; }
+
+        @keyframes qrmPopIn{
+            from{opacity:0; transform:translate(-50%,-50%) scale(.95);}
+            to  {opacity:1; transform:translate(-50%,-50%) scale(1);}
+        }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+
+<!-- HERO BANNER -->
+<section class="shop-hero">
+    <div class="hero-content">
+        <h1>Ceylon Spice Market</h1>
+        <p>Farm-to-table spices from verified Sri Lankan growers — traceable from harvest to your kitchen</p>
+        <form method="get" th:action="@{/shop}" class="hero-search">
+            <input type="text" name="search" th:value="${search}" placeholder="Search cinnamon, pepper, cardamom…"/>
+            <input type="hidden" name="category" th:value="${activeCategory}"/>
+            <button type="submit">🔍 Search</button>
+        </form>
+    </div>
+</section>
+
+<div class="shop-container">
+
+    <!-- CATEGORY FILTER -->
+    <div class="category-bar">
+        <th:block th:each="cat : ${categories}">
+            <a th:href="@{/shop(category=${cat})}"
+               th:text="${cat}"
+               th:classappend="${cat == activeCategory} ? ' active' : ''"
+               class="cat-pill"></a>
+        </th:block>
+    </div>
+
+    <!-- ── FEATURED / SPONSORED ADS STRIP ── -->
+    <!-- Persistent banner showing every currently-approved ad from farmers -->
+    <section th:if="${activeAds != null and !activeAds.isEmpty()}"
+             style="margin:1rem 0 1.5rem; padding:1rem 1.25rem; border:1px solid #c9a84c25; border-radius:16px; background:linear-gradient(135deg,#0d1214,#0f1a1a);">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:.75rem;">
+            <div style="display:flex; align-items:center; gap:.6rem;">
+                <span style="background:#c9a84c15; border:1px solid #c9a84c30; color:#c9a84c; border-radius:20px; padding:.2rem .75rem; font-size:0.83rem; font-weight:700; letter-spacing:.1em;">
+                    ⭐ FEATURED FARMERS
+                </span>
+                <span style="font-size:0.878rem; color:#567068;">Sponsored spotlights</span>
+            </div>
+            <span style="font-size:0.854rem; color:#567068;"
+                  th:text="${#lists.size(activeAds)} + ' active'"></span>
+        </div>
+        <div style="display:flex; gap:1rem; overflow-x:auto; padding-bottom:.25rem;">
+            <!-- One card per ad: banner + copy share the same width & padding so they read as one unit -->
+            <div th:each="ad : ${activeAds}"
+                 style="flex:0 0 320px; border:1px solid #c9a84c28; border-radius:14px; overflow:hidden; background:#0a0f11; display:flex; flex-direction:column; box-shadow:0 8px 28px rgba(0,0,0,.35);">
+                <div style="min-height:132px; max-height:220px; background:#070b0d; display:flex; align-items:center; justify-content:center; padding:.55rem 1rem;">
+                    <img th:src="${ad.bannerImageWebPath}"
+                         th:alt="${ad.title}"
+                         th:title="${ad.title}"
+                         style="max-width:100%; max-height:200px; width:auto; height:auto; object-fit:contain; display:block;"
+                         referrerpolicy="no-referrer"
+                         loading="lazy"/>
+                </div>
+                <div style="border-top:1px solid #1f3040; padding:.9rem 1rem 1rem; display:flex; flex-direction:column; gap:.45rem;">
+                    <div th:if="${ad.category != null}" style="margin-bottom:.1rem;">
+                        <span style="background:#c9a84c15; color:#c9a84c; border:1px solid #c9a84c35; border-radius:20px; padding:.12rem .55rem; font-size:0.82rem; font-weight:600; letter-spacing:.04em;"
+                              th:text="${ad.category}">Category</span>
+                    </div>
+                    <div style="font-family:var(--font-display); font-size:1.242rem; font-weight:700; color:#e8c96a; line-height:1.25;"
+                         th:text="${ad.title}">Ad Title</div>
+                    <div style="font-size:0.952rem; color:#a8bdb8; line-height:1.55;"
+                         th:text="${ad.description}">Short description</div>
+                    <div style="font-size:0.854rem; color:#567068; margin-top:.2rem; padding-top:.5rem; border-top:1px solid #1a2830;">
+                        <span th:text="${'By ' + ad.user.fullName}" style="color:#8faa9f;">Farmer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESULTS COUNT -->
+    <div class="results-header">
+        <span th:text="${#lists.size(products)} + ' spices available'"></span>
+        <span th:if="${search != null and !search.isEmpty()}" class="search-tag">
+            Searching: <strong th:text="${search}"></strong>
+            <a th:href="@{/shop(category=${activeCategory})}">✕</a>
+        </span>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="product-grid" th:if="${!#lists.isEmpty(products)}">
+        <div class="product-card" th:each="product : ${products}">
+            <a th:href="@{/shop/product/{name}(name=${product.spiceName})}" class="card-link">
+                <div class="card-img-wrap" th:attr="data-spice=${product.spiceName}">
+                    <img th:src="${product.imageUrl}"
+                         th:alt="|${product.spiceName} (${product.sinhalaName})|"
+                         class="card-img"
+                         loading="lazy"
+                         referrerpolicy="no-referrer"
+                         onerror="this.onerror=null; this.style.display='none'; this.parentElement.classList.add('img-fallback');"/>
+                    <span class="card-badge" th:text="${product.category}"></span>
+                    <span class="seller-badge" th:text="${product.sellerCount} + ' sellers'"></span>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-name" th:text="${product.spiceName}"></h3>
+                    <p class="card-name-si" th:text="${product.sinhalaName}">සිංහල</p>
+                    <div class="card-rating">
+                        <span class="stars">
+                            <th:block th:each="i : ${#numbers.sequence(1,5)}">
+                                <span th:if="${i <= product.rating}">★</span>
+                                <span th:if="${i > product.rating}" class="star-empty">★</span>
+                            </th:block>
+                        </span>
+                        <span class="rating-num" th:text="${product.rating}"></span>
+                        <span class="review-count" th:text="'(' + ${product.reviewCount} + ')'"></span>
+                    </div>
+                    <div class="card-price">
+                        <span class="price-from">From</span>
+                        <span class="price-main" th:text="'Rs. ' + ${#numbers.formatDecimal(product.minPrice,1,'COMMA',2,'POINT')}"></span>
+                        <span class="price-unit">/kg</span>
+                    </div>
+                    <div class="card-price-range"
+                         th:if="${product.minPrice != product.maxPrice}"
+                         th:text="'Up to Rs. ' + ${#numbers.formatDecimal(product.maxPrice,1,'COMMA',2,'POINT')}">
+                    </div>
+                    <div class="card-footer">
+                        <span class="qr-tag"
+                              th:attr="data-spice=${product.spiceName}"
+                              onclick="openShopQr(event, this)"
+                              title="Show QR code for this spice">🔍 QR Traceable</span>
+                        <span class="view-btn">View Sellers →</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ── SHARED QR MODAL (rendered once, reused for every card) ── -->
+    <div id="qrShopOverlay" onclick="closeShopQr()"></div>
+    <div id="qrShopModal" role="dialog" aria-modal="true" aria-labelledby="qrmTitle">
+        <div class="qrm-topbar"></div>
+        <div class="qrm-head">
+            <span class="qrm-tag">🔍 QR Traceable</span>
+            <button type="button" class="qrm-close" onclick="closeShopQr()" aria-label="Close">✕</button>
+        </div>
+        <div class="qrm-body">
+            <div class="qrm-title" id="qrmTitle">Spice Name</div>
+            <div class="qrm-sub">Scan to view all verified sellers &amp; batch traces</div>
+            <div class="qrm-qrwrap" id="qrmCanvas"></div>
+        </div>
+        <div class="qrm-url" id="qrmUrl">https://…</div>
+        <div class="qrm-actions">
+            <a href="#" class="qrm-btn qrm-btn-primary" id="qrmView">View Sellers →</a>
+            <button type="button" class="qrm-btn qrm-btn-outline" onclick="downloadShopQr()">⬇ Download QR</button>
+        </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+        <div class="empty-icon">🌿</div>
+        <h3>No spices found</h3>
+        <p>Try a different category or search term</p>
+        <a th:href="@{/shop}" class="btn-primary">Clear filters</a>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="shop-footer">
+    <p>🌿 Aura Ceylon — Authentic Sri Lankan Spices, Traced from Farm to Table</p>
+</footer>
+
+
+
+
+<!-- FEATURED FARMER SPOTLIGHT POP-UP -->
+<!-- Shows approved ads as a pop-up after 3 seconds on the shop page -->
+<!-- Only visible if there are active ads passed from ShopController -->
+<div th:if="${activeAds != null and !activeAds.isEmpty()}">
+
+    <!-- Overlay backdrop -->
+    <div id="adOverlay"
+         style="display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);"
+         onclick="closeAdPopup()">
+    </div>
+
+    <!-- Pop-up card — swipeable carousel of active ads -->
+    <div id="adPopup"
+         style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:1000; width:520px; max-width:92vw; background:#0d1214; border:1px solid #c9a84c40; border-radius:20px; overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,0.8), 0 0 0 1px #c9a84c15;">
+
+        <!-- Gold top bar -->
+        <div style="height:3px; background:linear-gradient(90deg,transparent,#c9a84c,transparent);"></div>
+
+        <!-- Header -->
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.5rem .75rem;">
+            <div style="display:flex; align-items:center; gap:.6rem;">
+                <span style="background:#c9a84c15; border:1px solid #c9a84c30; color:#c9a84c; border-radius:20px; padding:.2rem .75rem; font-size:0.854rem; font-weight:600; letter-spacing:.08em;">
+                    ⭐ FEATURED
+                </span>
+                <span style="font-size:0.915rem; color:#567068;">Sponsored</span>
+                <span id="adCounter"
+                      style="margin-left:.35rem; font-size:0.854rem; color:#567068; font-family:'DM Mono',monospace;">
+                    1/1
+                </span>
+            </div>
+            <button onclick="closeAdPopup()"
+                    style="background:none; border:none; color:#567068; cursor:pointer; font-size:1.296rem; line-height:1; padding:.2rem;">
+                ✕
+            </button>
+        </div>
+
+        <!-- Carousel -->
+        <div class="ad-swiper" aria-label="Featured ads carousel">
+            <button type="button" class="ad-swiper-btn ad-swiper-btn--prev" onclick="adPrev()" aria-label="Previous ad">‹</button>
+            <button type="button" class="ad-swiper-btn ad-swiper-btn--next" onclick="adNext()" aria-label="Next ad">›</button>
+
+            <div class="ad-swiper-viewport" id="adViewport">
+                <div class="ad-swiper-track" id="adTrack">
+                    <div class="ad-swiper-slide" th:each="ad,st : ${activeAds}"
+                         th:attr="data-idx=${st.index}">
+                        <div style="margin:0 1.5rem 1rem; border:1px solid #c9a84c28; border-radius:14px; overflow:hidden; background:#0a0f11;">
+                            <div style="background:#070b0d; display:flex; align-items:center; justify-content:center; min-height:220px; max-height:340px; padding:.65rem 1.15rem;">
+                                <img th:src="${ad.bannerImageWebPath}"
+                                     th:alt="${ad.title}"
+                                     th:title="${ad.title}"
+                                     style="max-width:100%; max-height:320px; width:auto; height:auto; object-fit:contain; display:block;"
+                                     referrerpolicy="no-referrer"
+                                     loading="lazy"/>
+                            </div>
+                            <div style="padding:1.05rem 1.15rem 1.15rem; border-top:1px solid #1f3040;">
+                                <div th:if="${ad.category != null}" style="margin-bottom:.45rem;">
+                                    <span style="background:#c9a84c15; color:#c9a84c; border:1px solid #c9a84c35; border-radius:20px; padding:.18rem .65rem; font-size:0.83rem; font-weight:600; letter-spacing:.04em;"
+                                          th:text="${ad.category}">Category</span>
+                                </div>
+                                <div style="font-family:var(--font-display); font-size:1.508rem; font-weight:700; color:#e8c96a; line-height:1.2; margin-bottom:.45rem;"
+                                     th:text="${ad.title}">Ad Title</div>
+                                <div style="font-size:1.025rem; color:#a8bdb8; line-height:1.6; margin-bottom:.85rem;"
+                                     th:text="${ad.description}">Description</div>
+                                <div style="font-size:0.927rem; color:#567068; padding-top:.65rem; border-top:1px solid #1a2830;">
+                                    <span th:text="${'Sponsored by ' + ad.user.fullName}" style="color:#8faa9f;">Farmer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ad-swiper-dots" id="adDots" aria-label="Carousel pagination"></div>
+        </div>
+
+        <!-- Footer CTA -->
+        <div style="padding:0 1.5rem 1.5rem; display:flex; gap:.75rem;">
+            <a href="/shop"
+               style="flex:1; text-align:center; padding:.7rem; border-radius:9px; background:linear-gradient(135deg,#1a4a44,#1e5c55); border:1px solid #1e5c55; color:#e8c96a; text-decoration:none; font-size:1.037rem; font-weight:600; font-family:var(--font-sans);">
+                Browse Products →
+            </a>
+            <button onclick="closeAdPopup()"
+                    style="padding:.7rem 1.25rem; border-radius:9px; background:transparent; border:1px solid #1f3040; color:#567068; font-family:var(--font-sans); font-size:1rem; cursor:pointer;">
+                Dismiss
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── Swipeable ad pop-up (beautiful carousel) ──
+    let adIdx = 0;
+    let adCount = 0;
+    let adAutoTimer = null;
+
+    function adUpdateCounter() {
+        const el = document.getElementById('adCounter');
+        if (!el) return;
+        el.textContent = (adCount === 0) ? '0/0' : ((adIdx + 1) + '/' + adCount);
+    }
+
+    function adSet(idx, opts) {
+        const track = document.getElementById('adTrack');
+        if (!track) return;
+        if (!adCount) return;
+        const o = opts || {};
+        adIdx = (idx + adCount) % adCount;
+        if (o.instant) {
+            track.classList.add('is-instant');
+        } else {
+            track.classList.remove('is-instant');
+        }
+        track.style.transform = 'translate3d(' + (-adIdx * 100) + '%,0,0)';
+        adUpdateCounter();
+        adUpdateDots();
+    }
+
+    function adUpdateDots() {
+        const wrap = document.getElementById('adDots');
+        if (!wrap) return;
+        const dots = wrap.querySelectorAll('button');
+        dots.forEach((b, i) => {
+            b.classList.toggle('is-active', i === adIdx);
+            b.setAttribute('aria-current', i === adIdx ? 'true' : 'false');
+        });
+    }
+
+    function adPrev() { adSet(adIdx - 1); adRestartAuto(); }
+    function adNext() { adSet(adIdx + 1); adRestartAuto(); }
+
+    function adRestartAuto() {
+        if (adAutoTimer) window.clearInterval(adAutoTimer);
+        if (adCount <= 1) return;
+        adAutoTimer = window.setInterval(() => adSet(adIdx + 1), 6500);
+    }
+
+    function openAdPopup() {
+        const popup   = document.getElementById('adPopup');
+        const overlay = document.getElementById('adOverlay');
+        if (!popup || !overlay) return;
+
+        popup.style.display = 'block';
+        overlay.style.display = 'block';
+        popup.style.animation = 'adPopIn 0.32s cubic-bezier(0.16,1,0.3,1)';
+
+        const slides = document.querySelectorAll('.ad-swiper-slide');
+        adCount = slides.length || 0;
+        adIdx = 0;
+        adBuildDots();
+        adSet(0, { instant: true });
+        adRestartAuto();
+        adWireSwipe();
+        adWireKeys();
+    }
+
+    function closeAdPopup() {
+        const popup  = document.getElementById('adPopup');
+        const overlay = document.getElementById('adOverlay');
+        if (popup)   popup.style.display   = 'none';
+        if (overlay) overlay.style.display = 'none';
+        if (adAutoTimer) window.clearInterval(adAutoTimer);
+        adAutoTimer = null;
+    }
+
+    function adBuildDots() {
+        const wrap = document.getElementById('adDots');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        for (let i = 0; i < adCount; i++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ad-dot' + (i === 0 ? ' is-active' : '');
+            b.setAttribute('aria-label', 'Go to ad ' + (i + 1));
+            b.onclick = () => { adSet(i); adRestartAuto(); };
+            wrap.appendChild(b);
+        }
+        adUpdateCounter();
+    }
+
+    function adWireKeys() {
+        if (window.__adKeysWired) return;
+        window.__adKeysWired = true;
+        document.addEventListener('keydown', (e) => {
+            const popup = document.getElementById('adPopup');
+            if (!popup || popup.style.display !== 'block') return;
+            if (e.key === 'Escape') closeAdPopup();
+            if (e.key === 'ArrowLeft') adPrev();
+            if (e.key === 'ArrowRight') adNext();
+        });
+    }
+
+    function adWireSwipe() {
+        const viewport = document.getElementById('adViewport');
+        const track = document.getElementById('adTrack');
+        if (!viewport || !track) return;
+        if (viewport.__wired) return;
+        viewport.__wired = true;
+
+        let startX = 0;
+        let currentX = 0;
+        let dragging = false;
+        let pointerId = null;
+
+        const threshold = 40; // px
+
+        function onDown(clientX, id) {
+            if (adCount <= 1) return;
+            dragging = true;
+            pointerId = id;
+            startX = clientX;
+            currentX = clientX;
+            track.classList.add('is-dragging');
+            track.classList.add('is-instant');
+        }
+
+        function onMove(clientX) {
+            if (!dragging) return;
+            currentX = clientX;
+            const dx = currentX - startX;
+            // convert px drag to percentage
+            const w = viewport.getBoundingClientRect().width || 1;
+            const pct = (dx / w) * 100;
+            track.style.transform = 'translate3d(' + ((-adIdx * 100) + pct) + '%,0,0)';
+        }
+
+        function onUp() {
+            if (!dragging) return;
+            dragging = false;
+            track.classList.remove('is-dragging');
+            track.classList.remove('is-instant');
+            const dx = currentX - startX;
+            if (dx > threshold) {
+                adPrev();
+            } else if (dx < -threshold) {
+                adNext();
+            } else {
+                adSet(adIdx);
+            }
+            pointerId = null;
+        }
+
+        viewport.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            viewport.setPointerCapture(e.pointerId);
+            onDown(e.clientX, e.pointerId);
+        });
+        viewport.addEventListener('pointermove', (e) => {
+            if (pointerId !== null && e.pointerId !== pointerId) return;
+            onMove(e.clientX);
+        });
+        viewport.addEventListener('pointerup', (e) => {
+            if (pointerId !== null && e.pointerId !== pointerId) return;
+            onUp();
+        });
+        viewport.addEventListener('pointercancel', onUp);
+        viewport.addEventListener('pointerleave', onUp);
+    }
+
+    // Show after 3 seconds on every page load
+    (function() {
+        const popup = document.getElementById('adPopup');
+        if (!popup) return;
+        window.setTimeout(openAdPopup, 3000);
+    })();
+</script>
+
+<style>
+    @keyframes adPopIn {
+        from { opacity:0; transform:translate(-50%,-50%) scale(0.95); }
+        to   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    }
+
+    /* ── Ad swiper styles ── */
+    .ad-swiper { position:relative; }
+    .ad-swiper-viewport { touch-action:pan-y; }
+    .ad-swiper-track {
+        display:flex;
+        width:100%;
+        will-change:transform;
+        transition: transform 380ms cubic-bezier(.22,1,.36,1);
+    }
+    .ad-swiper-track.is-instant { transition:none; }
+    .ad-swiper-slide { flex:0 0 100%; }
+
+    .ad-swiper-btn{
+        position:absolute;
+        top:50%;
+        transform:translateY(-50%);
+        width:36px;
+        height:36px;
+        border-radius:10px;
+        border:1px solid #1f3040;
+        background:rgba(10,15,17,.72);
+        color:#e8c96a;
+        font-size:1.456rem;
+        line-height:1;
+        cursor:pointer;
+        z-index:2;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        transition: transform .15s ease, border-color .15s ease, background .15s ease;
+        backdrop-filter: blur(10px);
+    }
+    .ad-swiper-btn:hover{ border-color:#c9a84c60; transform:translateY(-50%) scale(1.04); }
+    .ad-swiper-btn--prev{ left:10px; }
+    .ad-swiper-btn--next{ right:10px; }
+
+    .ad-swiper-dots{
+        display:flex;
+        justify-content:center;
+        gap:.45rem;
+        padding:.15rem 0 1rem;
+        margin-top:-.35rem;
+    }
+    .ad-dot{
+        width:8px;
+        height:8px;
+        border-radius:10px;
+        border:1px solid #2a3a44;
+        background:#0a0f11;
+        cursor:pointer;
+        padding:0;
+        transition: width .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .ad-dot.is-active{
+        width:20px;
+        background:#c9a84c;
+        border-color:#c9a84c;
+    }
+
+    @media (max-width: 520px){
+        .ad-swiper-btn{ display:none; }
+    }
+</style>
+
+<!-- ─── PER-CARD QR MODAL LOGIC ─── -->
+<script>
+    // ── Open QR modal for the spice whose card was clicked ──
+    // Called from the "🔍 QR Traceable" pill. We stop propagation so the
+    // parent <a class="card-link"> doesn't navigate to the product page.
+    function openShopQr(event, el) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const spice = el.getAttribute('data-spice');
+        if (!spice) return;
+
+        // URL the QR encodes — deep-links to the sellers/trace page for this spice.
+        const url = window.location.origin + '/shop/product/' + encodeURIComponent(spice);
+
+        document.getElementById('qrmTitle').textContent = spice;
+        document.getElementById('qrmUrl').textContent   = url;
+        document.getElementById('qrmView').setAttribute('href', '/shop/product/' + encodeURIComponent(spice));
+
+        // Render the QR fresh every time — library: qrcode-generator
+        const wrap = document.getElementById('qrmCanvas');
+        wrap.innerHTML = '';
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        // cellSize=6, margin=0 → ~220px QR inside the 14px padded white box
+        wrap.innerHTML = qr.createImgTag(6, 0);
+        const img = wrap.querySelector('img');
+        if (img) { img.style.width = '220px'; img.style.height = '220px'; }
+
+        document.getElementById('qrShopOverlay').classList.add('is-open');
+        document.getElementById('qrShopModal').classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeShopQr() {
+        document.getElementById('qrShopOverlay').classList.remove('is-open');
+        document.getElementById('qrShopModal').classList.remove('is-open');
+        document.body.style.overflow = '';
+    }
+
+    // ── Download the currently-shown QR as a PNG ──
+    // We rebuild the QR at higher resolution on a canvas for a crisp download.
+    function downloadShopQr() {
+        const spice = document.getElementById('qrmTitle').textContent || 'spice';
+        const url   = document.getElementById('qrmUrl').textContent;
+        if (!url) return;
+
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+
+        const size      = 600; // high-res output
+        const moduleCnt = qr.getModuleCount();
+        const cell      = Math.floor(size / moduleCnt);
+        const canvasSz  = cell * moduleCnt + 40; // 20px white border
+
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasSz; canvas.height = canvasSz;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvasSz, canvasSz);
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < moduleCnt; r++) {
+            for (let c = 0; c < moduleCnt; c++) {
+                if (qr.isDark(r, c)) {
+                    ctx.fillRect(20 + c * cell, 20 + r * cell, cell, cell);
+                }
+            }
+        }
+
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = spice.replace(/\s+/g, '_') + '-QR.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    // ── Esc key closes the modal ──
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeShopQr();
+    });
+</script>
+
+</body>
+</html>

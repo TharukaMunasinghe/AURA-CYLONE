@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title th:text="${spiceName} + ' — Aura Ceylon'">Product — Aura Ceylon</title>
+    <link rel="stylesheet" th:href="@{/css/shop.css}"/>
+    <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+    <style>
+        /* ── Add to Cart form styles ── */
+        .cart-form { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-top:.5rem; }
+        .size-select { padding:.45rem .7rem; border-radius:8px; background:#111a1d; border:1px solid #1f3040; color:#e8edeb; font-family:var(--font-sans); font-size:0.976rem; cursor:pointer; }
+        .qty-input { width:60px; padding:.45rem .5rem; border-radius:8px; background:#111a1d; border:1px solid #1f3040; color:#e8edeb; font-family:var(--font-sans); font-size:0.976rem; text-align:center; }
+        .btn-add-cart-real { padding:.55rem 1.2rem; border-radius:8px; background:linear-gradient(135deg,#1a4a44,#1e5c55); border:1px solid #1e5c55; color:#e8c96a; font-family:var(--font-sans); font-size:1rem; font-weight:600; cursor:pointer; transition:all .2s; }
+        .btn-add-cart-real:hover { background:linear-gradient(135deg,#1e5c55,#2a8070); transform:translateY(-1px); }
+        .no-batches-note { font-size:0.952rem; color:#567068; font-style:italic; }
+        .verified-badge { display:inline-flex; align-items:center; gap:.3rem; background:#4caf8215; border:1px solid #4caf8240; color:#4caf82; border-radius:20px; padding:.15rem .6rem; font-size:0.854rem; font-weight:600; margin-left:.4rem; }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+
+<div class="detail-container">
+
+    <!-- PRODUCT HEADER -->
+    <div class="detail-hero">
+        <div class="detail-img-wrap" th:attr="data-spice=${spiceName}">
+            <img th:src="${imageUrl}"
+                 th:alt="${spiceName}"
+                 class="detail-img"
+                 referrerpolicy="no-referrer"
+                 onerror="this.onerror=null; this.style.display='none'; this.parentElement.classList.add('img-fallback');"/>
+            <div class="detail-badge" th:text="${category}"></div>
+        </div>
+        <div class="detail-info">
+            <div class="breadcrumb">
+                <a th:href="@{/shop}">Shop</a> ›
+                <span th:text="${category}"></span> ›
+                <span th:text="${spiceName}"></span>
+            </div>
+            <h1 class="detail-title" th:text="${spiceName}"></h1>
+            <p class="detail-title-si"
+               th:if="${sinhalaName != null and !#strings.isEmpty(sinhalaName)}"
+               th:text="${sinhalaName}">සිංහල</p>
+            <div class="detail-rating">
+                <span class="stars">
+                    <th:block th:each="i : ${#numbers.sequence(1,5)}">
+                        <span th:if="${i <= rating}">★</span>
+                        <span th:if="${i > rating}" class="star-empty">★</span>
+                    </th:block>
+                </span>
+                <span th:text="${rating}"></span>
+                <span th:text="'(' + ${reviewCount} + ' reviews)'"></span>
+            </div>
+
+            <div class="price-range-box">
+                <div>
+                    <span class="pricebox-label">Starting from</span>
+                    <span class="pricebox-price"
+                          th:text="'Rs. ' + ${#numbers.formatDecimal(listings[0].pricePerKg,1,'COMMA',2,'POINT')}"></span>
+                    <span class="pricebox-unit">/kg</span>
+                </div>
+                <div class="pricebox-sellers"
+                     th:text="${#lists.size(listings)} + ' verified sellers'"></div>
+            </div>
+
+            <div class="detail-tags">
+                <span class="tag">🔍 QR Traceable</span>
+                <span class="tag">✅ Lab Certified</span>
+                <span class="tag">🌿 Direct from Farmer</span>
+                <span class="tag">🇱🇰 Ceylon Origin</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SELLER LISTINGS -->
+    <div class="sellers-section">
+        <h2 class="section-title">
+            Choose Your Seller
+            <span th:text="'(' + ${#lists.size(listings)} + ' available)'"></span>
+        </h2>
+        <p class="section-sub">All sellers are verified farmers on Aura Ceylon. Each product is QR-traceable.</p>
+
+        <div class="seller-list">
+            <div class="seller-card" th:each="listing, iter : ${listings}">
+
+                <div class="seller-best-badge" th:if="${iter.index == 0}">⭐ Best Value</div>
+
+                <div class="seller-top">
+                    <div class="seller-avatar"
+                         th:text="${#strings.substring(listing.farmer.fullName, 0, 1)}"></div>
+                    <div class="seller-info">
+                        <div class="seller-name">
+                            <span th:text="${listing.farmer.fullName}"></span>
+                            <!-- Show verified badge if farmer is verified -->
+                            <span th:if="${listing.farmer.isVerified != null and listing.farmer.isVerified}"
+                                  class="verified-badge">✓ Verified</span>
+                        </div>
+                        <div class="seller-meta">
+                            <span th:text="'📍 ' + ${listing.region}"></span>
+                            <span th:if="${listing.harvestDate != null}"
+                                  th:text="'🌾 Harvested: ' + ${#temporals.format(listing.harvestDate, 'MMM yyyy')}"></span>
+                            <span th:text="'📦 ' + ${listing.quantityKg} + ' kg available'"></span>
+                        </div>
+                    </div>
+                    <div class="seller-price-block">
+                        <div class="seller-price"
+                             th:text="'Rs. ' + ${#numbers.formatDecimal(listing.pricePerKg,1,'COMMA',2,'POINT')}"></div>
+                        <div class="seller-per">per kg</div>
+                    </div>
+                </div>
+
+                <div class="seller-desc"
+                     th:if="${listing.description != null}"
+                     th:text="${listing.description}"></div>
+
+                <div class="seller-actions">
+
+                    <!-- ── LOGGED IN: Show real Add to Cart form ── -->
+                    <!-- Find the batch that matches this listing's submission -->
+                    <th:block th:if="${loggedIn}">
+                        <th:block th:each="batch : ${batches}"
+                                  th:if="${batch.submission.id == listing.id}">
+                            <div th:with="recall=${activeRecallByBatchId != null ? activeRecallByBatchId[batch.id] : null}">
+
+                                <!-- Active issue notice banner (blocks purchase) -->
+                                <div th:if="${recall != null}"
+                                     style="margin:.6rem 0 .75rem; padding:.65rem .8rem; border-radius:10px;
+                                            background:#e0555514; border:1px solid #e0555533; color:#ffb7b0; font-size:0.952rem; line-height:1.45;">
+                                    <div style="font-weight:700; color:#ffb7b0;">
+                                        🚨 Batch issue notice (<span th:text="${recall.severity}">WARNING</span>)
+                                    </div>
+                                    <div th:text="${recall.title}" style="margin-top:.15rem; color:#ffd2cd;">Issue title</div>
+                                    <div style="margin-top:.35rem;">
+                                        This batch is temporarily unavailable to purchase.
+                                        <a th:href="@{'/trace/' + ${batch.batchCode}}"
+                                           style="color:#e8c96a; text-decoration:none; font-weight:700;">
+                                            View notice →
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <form th:if="${recall == null}" th:action="@{/cart/add}" method="post" class="cart-form">
+
+                                    <input type="hidden" name="batchId" th:value="${batch.id}"/>
+
+                                    <!-- Size selector — only shows sizes with stock > 0 -->
+                                    <select name="size" class="size-select">
+                                        <option th:if="${batch.stock100g != null and batch.stock100g > 0}"
+                                                value="100g"
+                                                th:text="'100g — Rs.' + ${batch.price100g}">100g</option>
+                                        <option th:if="${batch.stock250g != null and batch.stock250g > 0}"
+                                                value="250g"
+                                                th:text="'250g — Rs.' + ${batch.price250g}">250g</option>
+                                        <option th:if="${batch.stock500g != null and batch.stock500g > 0}"
+                                                value="500g"
+                                                th:text="'500g — Rs.' + ${batch.price500g}">500g</option>
+                                    </select>
+
+                                    <input type="number" name="quantity" value="1"
+                                           min="1" max="10" class="qty-input"/>
+
+                                    <button type="submit" class="btn-add-cart-real">
+                                        🛒 Add to Cart
+                                    </button>
+                                </form>
+                            </div>
+                        </th:block>
+
+                        <!-- Show if no batch exists for this listing yet -->
+                        <span th:if="${#lists.isEmpty(batches)}"
+                              class="no-batches-note">
+                            ⏳ Not yet available for purchase
+                        </span>
+                    </th:block>
+
+                    <!-- ── NOT LOGGED IN: Show login modal button ── -->
+                    <th:block th:unless="${loggedIn}">
+                        <button class="btn-add-cart" onclick="showLoginAlert()">
+                            🛒 Add to Cart
+                        </button>
+                        <button class="btn-buy-now" onclick="showLoginAlert()">
+                            Buy Now
+                        </button>
+                    </th:block>
+
+                    <span class="delivery-note">🚚 Delivery in 3–5 days</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="how-it-works">
+        <h2>Why Buy From Aura Ceylon?</h2>
+        <div class="how-grid">
+            <div class="how-card">
+                <div class="how-icon">🌾</div>
+                <h4>Direct from Farmers</h4>
+                <p>No middlemen. You buy directly from the verified growers who cultivated these spices.</p>
+            </div>
+            <div class="how-card">
+                <div class="how-icon">🔍</div>
+                <h4>QR Traceability</h4>
+                <p>Every batch has a unique QR code. Scan it to see the farmer, harvest date, lab results and more.</p>
+            </div>
+            <div class="how-card">
+                <div class="how-icon">🧪</div>
+                <h4>Lab Certified</h4>
+                <p>All batches pass ISO 22000 quality checks before being listed on our platform.</p>
+            </div>
+            <div class="how-card">
+                <div class="how-icon">🇱🇰</div>
+                <h4>True Ceylon Origin</h4>
+                <p>100% Sri Lankan grown spices — not blended, not imported. The real thing.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER REVIEWS ────────────────────────────────────────────── -->
+    <div id="reviews" class="how-section" style="margin-top:2rem;">
+        <h2>⭐ Customer Reviews</h2>
+
+        <div th:if="${reviewSuccess}" style="background:#4caf8215; color:#4caf82; border:1px solid #4caf8240; padding:.75rem 1rem; border-radius:8px; margin-bottom:1rem; font-size:1.025rem;"
+             th:text="${reviewSuccess}">Saved.</div>
+        <div th:if="${reviewError}" style="background:#e0555515; color:#e05555; border:1px solid #e0555540; padding:.75rem 1rem; border-radius:8px; margin-bottom:1rem; font-size:1.025rem;"
+             th:text="${reviewError}">Error.</div>
+
+        <div style="display:grid; grid-template-columns: 220px 1fr; gap:2rem; align-items:flex-start;">
+
+            <!-- Summary tile -->
+            <div style="background:#0d1214; border:1px solid #1a2830; border-radius:14px; padding:1.25rem 1.3rem; text-align:center;">
+                <div style="font-family:var(--font-display); font-size:2.704rem; color:var(--gold2); font-weight:700;"
+                     th:text="${customerReviewCount > 0 ? #numbers.formatDecimal(customerAverage,1,1) : '—'}">4.7</div>
+                <div style="font-size:0.878rem; color:#e8a84c; letter-spacing:.1em; text-transform:uppercase;"
+                     th:text="'out of 5'">out of 5</div>
+                <div style="font-size:0.976rem; color:#a8bdb8; margin-top:.6rem;"
+                     th:text="${customerReviewCount} + ' verified review(s)'">0 reviews</div>
+            </div>
+
+            <!-- Review form for logged-in customers -->
+            <div>
+                <form th:if="${loggedIn and reviewSubmissionId != null}"
+                      th:action="@{/customer/reviews/submit}" method="post"
+                      style="background:#0d1214; border:1px solid #1a2830; border-radius:14px; padding:1.25rem 1.4rem; margin-bottom:1.25rem;">
+                    <input type="hidden" name="submissionId" th:value="${reviewSubmissionId}"/>
+                    <input type="hidden" name="spiceName"    th:value="${spiceName}"/>
+
+                    <div style="font-weight:600; color:#e8c96a; font-size:1.159rem; margin-bottom:.6rem;"
+                         th:text="${existingReview != null ? 'Update your review' : 'Share your experience'}">Share your experience</div>
+
+                    <div style="display:flex; gap:.4rem; align-items:center; margin-bottom:.85rem;">
+                        <span style="font-size:0.915rem; color:#a8bdb8; letter-spacing:.08em; text-transform:uppercase; margin-right:.4rem;">Rating:</span>
+                        <label th:each="r : ${#numbers.sequence(1,5)}" style="cursor:pointer; font-size:1.352rem; color:#e8a84c;">
+                            <input type="radio" name="rating" th:value="${r}"
+                                   th:checked="${existingReview != null and existingReview.rating == r}"
+                                   required style="display:none;">
+                            <span th:text="${r}">1</span>★
+                        </label>
+                    </div>
+
+                    <textarea name="comment" rows="3" placeholder="How was the aroma, freshness and authenticity?"
+                              style="width:100%; background:#111a1d; border:1px solid #1f3040; color:#e8edeb; padding:.7rem .9rem; border-radius:8px; font-family:inherit; font-size:1.037rem; resize:vertical; margin-bottom:.85rem;"
+                              th:text="${existingReview != null ? existingReview.comment : ''}"></textarea>
+
+                    <button type="submit"
+                            style="background:#c9a84c; color:#1a1208; border:none; padding:.6rem 1.3rem; border-radius:8px; font-weight:600; font-size:1rem; cursor:pointer;">
+                        <span th:text="${existingReview != null ? 'Update Review' : 'Submit Review'}">Submit Review</span>
+                    </button>
+                </form>
+
+                <div th:unless="${loggedIn}"
+                     style="background:#0d1214; border:1px dashed #1f3040; border-radius:12px; padding:1rem 1.2rem; color:#a8bdb8; font-size:1.037rem; margin-bottom:1.25rem;">
+                    🔒 <a th:href="@{/login}" style="color:#e8c96a;">Login as a customer</a> to leave a review.
+                </div>
+
+                <!-- Reviews list -->
+                <div th:if="${reviews.isEmpty()}"
+                     style="color:#567068; font-size:1.074rem; font-style:italic;">
+                    No reviews yet — be the first to share your experience with this spice.
+                </div>
+
+                <div th:each="rv : ${reviews}"
+                     style="background:#0d1214; border:1px solid #1a2830; border-radius:12px; padding:1rem 1.2rem; margin-bottom:.7rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.35rem;">
+                        <div style="font-weight:600; color:#e8edeb; font-size:1.098rem;"
+                             th:text="${rv.customer != null ? rv.customer.fullName : 'Customer'}">Name</div>
+                        <div style="color:#e8c96a; font-family:'DM Mono',monospace; font-size:1.037rem;"
+                             th:text="${rv.rating} + '/5 ★'">5/5 ★</div>
+                    </div>
+                    <div style="color:#a8bdb8; font-size:1.037rem; line-height:1.6;" th:text="${rv.comment}">…</div>
+                    <div style="font-size:0.83rem; color:#567068; margin-top:.4rem;"
+                         th:text="${#temporals.format(rv.createdAt,'dd MMM yyyy')}">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- LOGIN MODAL — shown for unauthenticated users -->
+<div id="loginModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <h3>Login Required</h3>
+        <p>Please login or create a customer account to add items to your cart.</p>
+        <div class="modal-btns">
+            <a th:href="@{/login}" class="btn-primary">Login</a>
+            <a th:href="@{/register}" class="btn-secondary">Register Free</a>
+            <button onclick="document.getElementById('loginModal').style.display='none'"
+                    class="btn-cancel">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<footer class="shop-footer">
+    <p>🌿 Aura Ceylon — Authentic Sri Lankan Spices, Traced from Farm to Table</p>
+</footer>
+
+<script>
+    function showLoginAlert() {
+        document.getElementById('loginModal').style.display = 'flex';
+    }
+</script>
+
+</body>
+</html>

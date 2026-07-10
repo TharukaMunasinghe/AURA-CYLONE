@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>My Advertisements — Aura Ceylon</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; }
+        nav { background:rgba(6,9,10,.95); border-bottom:1px solid var(--border2); display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:64px; }
+        .nav-brand { font-family:var(--font-display); font-size:1.296rem; font-weight:700; color:var(--gold2); text-decoration:none; }
+        .nav-btn { padding:.4rem .95rem; border-radius:7px; font-size:0.952rem; text-decoration:none; border:1px solid var(--border2); color:var(--text2); background:transparent; transition:all .2s; display:inline-flex; align-items:center; gap:.4rem; }
+        .nav-btn:hover { color:var(--gold2); }
+        .nav-btn-gold { background:linear-gradient(135deg,var(--teal),var(--teal2)); border-color:var(--teal2); color:var(--gold2); }
+        .page { max-width:900px; margin:0 auto; padding:2.5rem; }
+        .page-title { font-family:var(--font-display); font-size:2.08rem; font-weight:700; color:var(--gold2); margin-bottom:.3rem; }
+        .page-sub { color:var(--text2); font-size:1.037rem; margin-bottom:2rem; }
+        .flash-success { background:#4caf8215; border:1px solid #4caf8240; color:var(--green); border-radius:10px; padding:.75rem 1rem; margin-bottom:1.5rem; font-size:1.013rem; }
+        .flash-warning { background:#e8c96c15; border:1px solid #c9a84c40; color:var(--gold2); border-radius:10px; padding:.75rem 1rem; margin-bottom:1.5rem; font-size:1.013rem; }
+        .empty { text-align:center; padding:4rem; background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+        .empty .icon { font-size:3.12rem; margin-bottom:1rem; }
+        .empty p { color:var(--muted); margin-bottom:1.5rem; }
+        .ad-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.5rem; margin-bottom:1rem; display:flex; gap:1.5rem; align-items:flex-start; }
+        .ad-banner { width:120px; min-height:80px; max-height:100px; border-radius:8px; flex-shrink:0; background:var(--surface2); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:2.08rem; padding:.2rem; }
+        .ad-info { flex:1; }
+        .ad-title { font-weight:600; font-size:1.159rem; color:var(--text); margin-bottom:.3rem; }
+        .ad-meta { display:flex; gap:1rem; flex-wrap:wrap; font-size:0.952rem; color:var(--muted); margin-bottom:.5rem; }
+        .ad-desc { font-size:1rem; color:var(--text2); line-height:1.5; }
+        .badge { display:inline-flex; align-items:center; padding:.2rem .65rem; border-radius:20px; font-size:0.854rem; font-weight:600; }
+        .badge-pending  { background:var(--gold-dim); color:var(--gold); border:1px solid #c9a84c30; }
+        .badge-approved { background:#4caf8215; color:var(--green); border:1px solid #4caf8230; }
+        .badge-rejected { background:#e0555515; color:var(--red); border:1px solid #e0555530; }
+        .badge-expired  { background:#56706815; color:var(--muted); border:1px solid #56706830; }
+        .badge-suspended { background:#e0555515; color:var(--red); border:1px solid #e0555530; }
+        .rejection-note { font-size:0.915rem; color:var(--red); margin-top:.4rem; }
+        .ad-dates { font-size:0.915rem; color:var(--teal-light, #4cb8a8); margin-top:.3rem; font-family:'DM Mono',monospace; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/" class="nav-brand">🌿 Aura Ceylon</a>
+    <div style="display:flex; gap:.75rem;">
+        <a th:href="@{/ads/create}" class="nav-btn nav-btn-gold">+ New Ad</a>
+        <a th:href="@{/shop}" class="nav-btn">Shop</a>
+        <a th:href="@{/logout}" class="nav-btn">Sign Out</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-title">📢 My Advertisements</div>
+    <p class="page-sub" th:text="${ads.size()} + ' advertisement(s) submitted'">0 ads</p>
+
+    <div th:if="${success}" class="flash-success" th:text="${success}"></div>
+    <div th:if="${warning}" class="flash-warning" th:text="${warning}"></div>
+
+    <!-- Empty state -->
+    <div th:if="${ads.isEmpty()}" class="empty">
+        <div class="icon">📢</div>
+        <p>You haven't submitted any advertisements yet.</p>
+        <a th:href="@{/ads/create}" class="nav-btn nav-btn-gold">Create Your First Ad</a>
+    </div>
+
+    <!-- Ad cards -->
+    <div th:each="ad : ${ads}" class="ad-card">
+        <!-- Banner image or placeholder -->
+        <div class="ad-banner">
+            <img th:if="${ad.bannerPresent}"
+                 th:src="${ad.bannerUrl}"
+                 style="max-width:100%; max-height:92px; width:auto; height:auto; object-fit:contain; border-radius:8px;" alt="Banner">
+            <span th:unless="${ad.bannerPresent}">📢</span>
+        </div>
+
+        <div class="ad-info">
+            <div class="ad-title" th:text="${ad.title}">Ad Title</div>
+            <div class="ad-meta">
+                <span th:text="'📁 ' + ${ad.category}">Category</span>
+                <span th:if="${ad.duration != null}"
+                      th:text="'⏱ ' + ${ad.duration.days} + ' days'">7 days</span>
+                <span th:if="${ad.feePaid != null}"
+                      th:text="'💰 Rs. ' + ${ad.feePaid}">Rs. 0</span>
+                <span th:text="'📅 ' + ${#temporals.format(ad.createdAt, 'dd MMM yyyy')}">Date</span>
+                <!-- Status badge -->
+                <span th:switch="${ad.status.name()}">
+                    <span th:case="'PENDING'"   class="badge badge-pending">⏳ Pending Review</span>
+                    <span th:case="'APPROVED'"  class="badge badge-approved">✓ Approved</span>
+                    <span th:case="'REJECTED'"  class="badge badge-rejected">✗ Rejected</span>
+                    <span th:case="'EXPIRED'"   class="badge badge-expired">⌛ Expired</span>
+                    <span th:case="'SUSPENDED'" class="badge badge-suspended">⛔ Suspended</span>
+                </span>
+            </div>
+
+            <div class="ad-desc" th:text="${ad.description}">Description</div>
+
+            <!-- Show active dates for approved ads -->
+            <div th:if="${ad.status.name() == 'APPROVED' and ad.startDate != null}"
+                 class="ad-dates">
+                Live: <span th:text="${ad.startDate}"></span> →
+                <span th:text="${ad.endDate}"></span>
+            </div>
+
+            <!-- Show rejection reason if rejected -->
+            <div th:if="${ad.status.name() == 'REJECTED' and ad.adminNotes != null}"
+                 class="rejection-note">
+                Reason: <span th:text="${ad.adminNotes}"></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

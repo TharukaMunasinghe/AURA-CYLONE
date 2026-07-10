@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Advertisements — Aura Ceylon Admin</title>
+    <link rel="stylesheet" th:href="@{/css/farmers.css}"/>
+    <style>
+        .ad-card { background:var(--surface,#0d1214); border:1px solid var(--border,#1a2830); border-radius:12px; padding:1.25rem; margin-bottom:1rem; }
+        .ad-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.75rem; }
+        .ad-title { font-weight:600; font-size:1.159rem; color:var(--text,#e8edeb); }
+        .ad-user { font-size:0.952rem; color:var(--muted,#567068); margin-top:.2rem; }
+        .ad-body { display:flex; gap:1.25rem; align-items:flex-start; }
+        .ad-banner-thumb { width:100px; min-height:70px; max-height:90px; border-radius:8px; background:#111a1d; border:1px solid #1f3040; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1.56rem; padding:.2rem; }
+        .ad-details { flex:1; font-size:1rem; color:var(--text2,#a8bdb8); line-height:1.6; }
+        .ad-meta { display:flex; gap:1rem; flex-wrap:wrap; font-size:0.915rem; color:var(--muted,#567068); margin-top:.4rem; }
+        .ad-actions { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.75rem; }
+        .btn-approve { padding:.35rem .85rem; border-radius:7px; background:#4caf8215; border:1px solid #4caf8240; color:#4caf82; font-family:var(--font-sans); font-size:0.915rem; cursor:pointer; }
+        .btn-reject  { padding:.35rem .85rem; border-radius:7px; background:#e0555510; border:1px solid #e0555530; color:#e05555; font-family:var(--font-sans); font-size:0.915rem; cursor:pointer; }
+        .btn-suspend { padding:.35rem .85rem; border-radius:7px; background:#c9a84c10; border:1px solid #c9a84c30; color:#c9a84c; font-family:var(--font-sans); font-size:0.915rem; cursor:pointer; }
+        .badge { display:inline-flex; padding:.2rem .65rem; border-radius:20px; font-size:0.854rem; font-weight:600; }
+        .badge-pending  { background:#c9a84c15; color:#c9a84c; border:1px solid #c9a84c30; }
+        .badge-approved { background:#4caf8215; color:#4caf82; border:1px solid #4caf8230; }
+        .badge-rejected { background:#e0555515; color:#e05555; border:1px solid #e0555530; }
+        .badge-suspended { background:#e0555515; color:#e05555; border:1px solid #e0555530; }
+        .badge-expired  { background:#56706815; color:#567068; border:1px solid #56706830; }
+        .reject-form { display:none; margin-top:.75rem; }
+        .reject-form input { width:100%; padding:.5rem .75rem; background:#111a1d; border:1px solid #1f3040; border-radius:7px; color:#e8edeb; font-family:var(--font-sans); font-size:1rem; outline:none; margin-bottom:.4rem; }
+        .revenue-card { background:linear-gradient(135deg,#1a4a44,#1e5c55); border:1px solid #1e5c55; border-radius:12px; padding:1.25rem 1.5rem; color:#e8c96a; }
+        .revenue-val { font-family:'DM Mono',monospace; font-size:1.456rem; font-weight:600; }
+        .revenue-label { font-size:0.878rem; color:#7fc9b8; text-transform:uppercase; letter-spacing:.08em; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon"></div>
+        <div><div class="brand-name">Aura Ceylon</div><div class="brand-role">Admin Portal</div></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item active" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+        <a class="nav-item" th:href="@{/admin/farmers/payments}"><span>💰</span> Farmer Payments</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Advertisement <span>Management</span></div>
+        <div class="admin-profile"><div class="profile-avatar">AD</div><span class="profile-name">Admin</span></div>
+    </header>
+
+    <div class="page-content">
+
+        <div class="banner banner-success" th:if="${success}" th:text="${success}"></div>
+
+        <!-- STAT CARDS -->
+        <div class="stats-row">
+            <div class="stat-card stat-card-warning">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" th:text="${pendingCount}">0</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" th:text="${activeCount}">0</div>
+                <div class="stat-label">Active Ads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📢</div>
+                <div class="stat-value" th:text="${#lists.size(ads)}">0</div>
+                <div class="stat-label">Total Submitted</div>
+            </div>
+            <!-- Revenue card -->
+            <div class="revenue-card">
+                <div class="revenue-label">Ad Revenue</div>
+                <div class="revenue-val">
+                    Rs. <span th:text="${#numbers.formatDecimal(totalRevenue, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADS LIST -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📢 All Advertisements</div>
+                <div class="count-badge" th:text="${#lists.size(ads)} + ' total'">0</div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(ads)}">
+                <div class="empty-icon">📢</div>
+                <div class="empty-text">No advertisements submitted yet</div>
+            </div>
+
+            <div style="padding:1.25rem;" th:unless="${#lists.isEmpty(ads)}">
+                <div th:each="ad : ${ads}" class="ad-card">
+                    <div class="ad-header">
+                        <div>
+                            <div class="ad-title" th:text="${ad.title}">Title</div>
+                            <div class="ad-user">
+                                By: <span th:text="${ad.user.fullName}">User</span>
+                                (<span th:text="${ad.user.email}">email</span>)
+                                · <span th:text="${ad.user.role}">ROLE</span>
+                            </div>
+                        </div>
+                        <!-- Status badge -->
+                        <span th:switch="${ad.status.name()}">
+                            <span th:case="'PENDING'"   class="badge badge-pending">⏳ Pending</span>
+                            <span th:case="'APPROVED'"  class="badge badge-approved">✓ Approved</span>
+                            <span th:case="'REJECTED'"  class="badge badge-rejected">✗ Rejected</span>
+                            <span th:case="'SUSPENDED'" class="badge badge-suspended">⛔ Suspended</span>
+                            <span th:case="'EXPIRED'"   class="badge badge-expired">⌛ Expired</span>
+                        </span>
+                    </div>
+
+                    <div class="ad-body">
+                        <!-- Banner thumbnail -->
+                        <div class="ad-banner-thumb">
+                            <img th:if="${ad.bannerPresent}"
+                                 th:src="${ad.bannerUrl}"
+                                 style="max-width:100%;max-height:82px;width:auto;height:auto;object-fit:contain;border-radius:8px;" alt="Banner">
+                            <span th:unless="${ad.bannerPresent}">📢</span>
+                        </div>
+
+                        <div>
+                            <div class="ad-details" th:text="${ad.description}">Description</div>
+                            <div class="ad-meta">
+                                <span th:text="'📁 ' + ${ad.category}">Category</span>
+                                <span th:if="${ad.duration != null}"
+                                      th:text="'⏱ ' + ${ad.duration.days} + ' days'">Duration</span>
+                                <span th:if="${ad.feePaid != null}"
+                                      th:text="'💰 Rs. ' + ${ad.feePaid}">Fee</span>
+                                <span th:if="${ad.transactionId != null}"
+                                      th:text="'TXN: ' + ${ad.transactionId}"
+                                      style="font-family:'DM Mono',monospace;">TXN</span>
+                                <span th:if="${ad.startDate != null}"
+                                      th:text="'Live: ' + ${ad.startDate} + ' → ' + ${ad.endDate}">Dates</span>
+                            </div>
+
+                            <!-- Rejection note if rejected -->
+                            <div th:if="${ad.adminNotes != null}"
+                                 style="font-size:0.915rem; color:#e05555; margin-top:.3rem;">
+                                Note: <span th:text="${ad.adminNotes}"></span>
+                            </div>
+
+                            <!-- Action buttons -->
+                            <div class="ad-actions">
+                                <!-- Approve button — for pending ads -->
+                                <form th:if="${ad.status.name() == 'PENDING'}"
+                                      th:action="@{/admin/advertisements/{id}/approve(id=${ad.id})}"
+                                      method="post" style="display:inline;">
+                                    <button type="submit" class="btn-approve"
+                                            onclick="return confirm('Approve this advertisement?')">
+                                        ✓ Approve
+                                    </button>
+                                </form>
+
+                                <!-- Reject button — shows inline form for reason -->
+                                <button th:if="${ad.status.name() == 'PENDING'}"
+                                        class="btn-reject"
+                                        th:onclick="'toggleReject(' + ${ad.id} + ')'">
+                                    ✗ Reject
+                                </button>
+
+                                <!-- Suspend button — for approved ads -->
+                                <form th:if="${ad.status.name() == 'APPROVED'}"
+                                      th:action="@{/admin/advertisements/{id}/suspend(id=${ad.id})}"
+                                      method="post" style="display:inline;">
+                                    <button type="submit" class="btn-suspend"
+                                            onclick="return confirm('Suspend this advertisement?')">
+                                        ⛔ Suspend
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Rejection reason form — shown when reject clicked -->
+                            <div th:id="'reject-' + ${ad.id}" class="reject-form">
+                                <form th:action="@{/admin/advertisements/{id}/reject(id=${ad.id})}"
+                                      method="post">
+                                    <input type="text" name="reason"
+                                           placeholder="Enter rejection reason..." required>
+                                    <button type="submit" class="btn-reject">Confirm Rejection</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Toggle the rejection reason form
+    function toggleReject(adId) {
+        const form = document.getElementById('reject-' + adId);
+        form.style.display = form.style.display === 'block' ? 'none' : 'block';
+    }
+</script>
+</body>
+</html>

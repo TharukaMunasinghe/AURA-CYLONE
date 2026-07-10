@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Authentic Sri Lankan Spices</title>
+
+    <!-- Home Page CSS (loads theme + styles) -->
+    <link rel="stylesheet" th:href="@{/css/home.css}"/>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAVBAR ── -->
+<nav id="navbar">
+    <a href="/" class="nav-logo">
+        <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon Logo"/>
+        <div>
+            <span class="nav-logo-text">Aura Ceylon</span>
+            <span class="nav-logo-sub">Spice &amp; Bloom</span>
+        </div>
+    </a>
+    <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="#showcase">Spices</a></li>
+        <li><a th:href="@{/trace}">QR Trace</a></li>
+        <li><a th:href="@{/batches}">Batch Trace</a></li>
+        <li><a th:href="@{/shop}" class="nav-cta">Shop Now</a></li>
+    </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+    <div class="slides">
+        <div class="slide slide-1 active"></div>
+        <div class="slide slide-2"></div>
+        <div class="slide slide-3"></div>
+        <div class="slide slide-4"></div>
+        <div class="slide slide-5"></div>
+        <div class="slide slide-6"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-vignette"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="hero-content">
+        <img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon Logo" class="hero-logo"/>
+        <p class="hero-eyebrow">Sri Lanka's Premier Spice Marketplace</p>
+        <h1 class="hero-brand">
+            <span class="brand-aura">Aura</span>
+            <span class="brand-ceylon">Ceylon</span>
+        </h1>
+        <div class="hero-divider"><div class="hero-divider-gem"></div></div>
+        <p class="hero-tagline">"Authentic Ceylon spices, grown by real farmers, verified by technology."</p>
+        <p class="hero-sub">From Sri Lankan Soil &nbsp;·&nbsp; To Your World</p>
+        <div class="hero-buttons">
+            <a th:href="@{/shop}" class="btn-primary">Explore Spices</a>
+            <a th:href="@{/register}" class="btn-outline">Join as Farmer</a>
+        </div>
+    </div>
+
+    <div class="scroll-indicator">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+    <div class="slide-dots" id="slideDots"></div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-strip">
+    <div class="marquee-track">
+        <div class="marquee-item">Ceylon Cinnamon <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Black Pepper <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Cardamom <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Turmeric <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Cloves <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Farm to Table <span class="marquee-dot"></span></div>
+        <div class="marquee-item">QR Traced <span class="marquee-dot"></span></div>
+        <div class="marquee-item">100% Organic <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Export Quality <span class="marquee-dot"></span></div>
+        <!-- Duplicate for seamless loop -->
+        <div class="marquee-item">Ceylon Cinnamon <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Black Pepper <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Cardamom <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Turmeric <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Cloves <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Farm to Table <span class="marquee-dot"></span></div>
+        <div class="marquee-item">QR Traced <span class="marquee-dot"></span></div>
+        <div class="marquee-item">100% Organic <span class="marquee-dot"></span></div>
+        <div class="marquee-item">Export Quality <span class="marquee-dot"></span></div>
+    </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<section class="features">
+    <p class="section-label reveal">Why Aura Ceylon</p>
+    <h2 class="section-title reveal">The Gold Standard of<br><em>Ceylon Spices</em></h2>
+    <p class="section-desc reveal">Every spice carries a story — of sun-drenched fields, certified farmers, and a journey verified by technology from harvest to your hands.</p>
+    <div class="features-grid">
+        <div class="feature-card reveal reveal-delay-1">
+            <span class="feature-icon">🌿</span>
+            <div class="feature-title">Farm Direct</div>
+            <p class="feature-text">Sourced directly from certified Sri Lankan farmers. No middlemen. Maximum freshness, maximum value.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-2">
+            <span class="feature-icon">🔍</span>
+            <div class="feature-title">QR Traceability</div>
+            <p class="feature-text">Every batch carries a unique QR code. Scan to reveal the full journey — farmer, harvest date, lab results.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-3">
+            <span class="feature-icon">📦</span>
+            <div class="feature-title">Retail &amp; Bulk</div>
+            <p class="feature-text">Whether you need a single jar or a full export container, our B2C and B2B systems have you covered.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-4">
+            <span class="feature-icon">✅</span>
+            <div class="feature-title">Admin Verified</div>
+            <p class="feature-text">All batches and farmers are admin-approved. Every certification checked before listing.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ── QUOTE 1 ── -->
+<div class="quote-section">
+    <div class="quote-bg"></div>
+    <div class="quote-overlay"></div>
+    <div class="quote-content">
+        <div class="quote-mark reveal">"</div>
+        <p class="quote-text reveal">"From <em>Sri Lankan soil</em> to your world — every grain carries the warmth of the island that grew it."</p>
+        <p class="quote-attr reveal">— Aura Ceylon, Est. 2025</p>
+    </div>
+</div>
+
+<!-- ── STATS ── -->
+<div class="stats">
+    <div class="stats-grid">
+        <div class="reveal">
+            <div class="stat-number" data-target="200">0</div>
+            <div class="stat-label">Certified Farmers</div>
+        </div>
+        <div class="reveal reveal-delay-1">
+            <div class="stat-number" data-target="12">0</div>
+            <div class="stat-label">Spice Varieties</div>
+        </div>
+        <div class="reveal reveal-delay-2">
+            <div class="stat-number" data-target="50">0</div>
+            <div class="stat-label">Export Countries</div>
+        </div>
+        <div class="reveal reveal-delay-3">
+            <div class="stat-number" data-target="5000">0</div>
+            <div class="stat-label">Batches Traced</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── SPICE SHOWCASE ── -->
+<section class="showcase" id="showcase">
+    <p class="section-label reveal">Our Spices</p>
+    <h2 class="section-title reveal">Treasures of<br><em>The Spice Island</em></h2>
+    <p class="section-desc reveal">Hand-selected from the finest growing regions of Sri Lanka.</p>
+    <div class="showcase-grid">
+        <div class="showcase-card reveal">
+            <img class="showcase-img" src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=800&q=80" alt="Cinnamon"/>
+            <div class="showcase-overlay"></div>
+            <div class="showcase-info">
+                <div class="showcase-name">Ceylon Cinnamon</div>
+                <div class="showcase-origin">Matale · Kandy · Galle</div>
+                <span class="showcase-tag">True Cinnamon</span>
+            </div>
+        </div>
+        <div class="showcase-card reveal reveal-delay-1">
+            <img class="showcase-img" src="https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=800&q=80" alt="Black Pepper"/>
+            <div class="showcase-overlay"></div>
+            <div class="showcase-info">
+                <div class="showcase-name">Black Pepper</div>
+                <div class="showcase-origin">Kegalle · Ratnapura</div>
+                <span class="showcase-tag">King of Spices</span>
+            </div>
+        </div>
+        <div class="showcase-card reveal reveal-delay-2">
+            <img class="showcase-img" src="https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?w=800&q=80" alt="Cloves"/>
+            <div class="showcase-overlay"></div>
+            <div class="showcase-info">
+                <div class="showcase-name">Cloves</div>
+                <div class="showcase-origin">Ambalangoda · Balapitiya</div>
+                <span class="showcase-tag">Antioxidant Rich</span>
+            </div>
+        </div>
+        <div class="showcase-card reveal reveal-delay-3">
+            <img class="showcase-img" src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80" alt="Cardamom"/>
+            <div class="showcase-overlay"></div>
+            <div class="showcase-info">
+                <div class="showcase-name">Cardamom</div>
+                <div class="showcase-origin">Nuwara Eliya · Badulla</div>
+                <span class="showcase-tag">Green Pods</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── TRACEABILITY ── -->
+<div class="trace-wrap" id="trace">
+    <div class="trace">
+        <div class="trace-visual">
+            <div class="trace-ring"></div>
+            <div class="trace-ring"></div>
+            <div class="trace-ring"></div>
+            <div class="qr-mockup">
+                <div class="qr-grid" id="qrGrid"></div>
+                <div class="qr-label">Scan to Trace</div>
+            </div>
+        </div>
+        <div class="trace-content">
+            <p class="section-label reveal">QR Traceability</p>
+            <h2 class="section-title reveal" style="text-align:left;">Know Your<br><em>Spice's Story</em></h2>
+            <p class="section-desc reveal" style="text-align:left;margin:0 0 0.5rem;">One scan reveals everything — farmer, harvest date, lab certifications.</p>
+            <div class="trace-steps">
+                <div class="trace-step active reveal">
+                    <div class="step-num">01</div>
+                    <div><div class="step-title">Farmer Submits Batch</div><p class="step-text">Farmer uploads harvest details and certifications. Admin verifies before listing.</p></div>
+                </div>
+                <div class="trace-step reveal reveal-delay-1">
+                    <div class="step-num">02</div>
+                    <div><div class="step-title">Unique QR Generated</div><p class="step-text">Each approved batch receives a unique QR token linked to full origin data.</p></div>
+                </div>
+                <div class="trace-step reveal reveal-delay-2">
+                    <div class="step-num">03</div>
+                    <div><div class="step-title">Customer Scans &amp; Verifies</div><p class="step-text">Buyers see the full story — farmer, region, harvest date, lab results.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── QUOTE 2 ── -->
+<div class="quote2">
+    <p class="quote2-text reveal">"We don't just sell spices — we sell <em>trust</em>, <em>transparency</em>, and the <strong>soul of Sri Lanka</strong> in every jar."</p>
+</div>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+    <div class="cta-bg"></div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+        <h2 class="cta-title reveal">Ready to Taste<br><em>The Difference?</em></h2>
+        <p class="cta-sub reveal">Join thousands of customers and businesses who trust Aura Ceylon.</p>
+        <div class="hero-buttons reveal">
+            <a th:href="@{/shop}" class="btn-primary">Shop Now</a>
+            <a th:href="@{/register}" class="btn-outline">Create Account</a>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+    <div class="footer-grid">
+        <div>
+            <div class="footer-logo-row">
+                <img th:src="@{/images/logo.jpeg}" alt="Logo" class="footer-logo-img"/>
+                <div class="footer-brand-name">Aura Ceylon</div>
+            </div>
+            <div class="footer-tagline">Spice &amp; Bloom</div>
+            <p class="footer-desc">Sri Lanka's first fully traceable spice marketplace. Connecting certified farmers to the world through technology, trust, and tradition.</p>
+        </div>
+        <div>
+            <div class="footer-heading">Navigate</div>
+            <ul class="footer-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="#showcase">Our Spices</a></li>
+                <li><a href="#trace">Traceability</a></li>
+                <li><a th:href="@{/shop}">Shop</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-heading">Join Us</div>
+            <ul class="footer-links">
+                <li><a th:href="@{/register}">Register</a></li>
+                <li><a th:href="@{/login}">Login</a></li>
+                <li><a href="#">Become a Farmer</a></li>
+                <li><a href="#">Bulk Export</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p class="footer-copy">© 2025 <em>Aura Ceylon</em> · All rights reserved</p>
+        <p class="footer-copy">Crafted with 🌿 in Sri Lanka</p>
+    </div>
+</footer>
+
+<!-- Home Page JS -->
+<script th:src="@{/js/home.js}"></script>
+
+</body>
+</html>

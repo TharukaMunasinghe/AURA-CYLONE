@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Farmer Management — Aura Ceylon Admin</title>
+    <link rel="stylesheet" th:href="@{/css/farmers.css}"/>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Aura Ceylon"></div>
+        <div><div class="brand-name">Aura Ceylon</div><div class="brand-role">Admin Portal</div></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" th:href="@{/admin/users}"><span>👥</span> Users</a>
+        <a class="nav-item" th:href="@{/admin/advertisements}"><span>📢</span> Advertisements</a>
+        <a class="nav-item active" th:href="@{/admin/farmers}"><span>🌾</span> Farmers</a>
+        <a class="nav-item" th:href="@{/admin/products}"><span>🌿</span> Products</a>
+        <a class="nav-item" th:href="@{/admin/farmers/payments}"><span>💰</span> Farmer Payments</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Farmer <span>Management</span></div>
+        <div class="admin-profile"><div class="profile-avatar">AD</div><span class="profile-name">Admin</span></div>
+    </header>
+
+    <div class="page-content">
+
+        <!-- Flash banners -->
+        <div class="banner banner-success" th:if="${param.productApproved != null}">✅ Product approved and added to the system!</div>
+        <div class="banner banner-success" th:if="${success}" th:text="${success}"></div>
+        <div class="banner banner-danger" th:if="${error}" th:text="${error}"></div>
+
+        <!-- STAT CARDS -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon">🌾</div>
+                <div class="stat-value" th:text="${#lists.size(farmers)}">0</div>
+                <div class="stat-label">Total Farmers</div>
+            </div>
+            <div class="stat-card stat-card-warning">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" th:text="${pending}">0</div>
+                <div class="stat-label">Pending Approvals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value" th:text="${#lists.size(submissions)}">0</div>
+                <div class="stat-label">Product Submissions</div>
+            </div>
+            <div class="stat-card stat-card-warning">
+                <div class="stat-icon">🔔</div>
+                <div class="stat-value" th:text="${pendingSubs}">0</div>
+                <div class="stat-label">Pending Products</div>
+            </div>
+        </div>
+
+        <!-- ACCOUNT REACTIVATION REQUESTS -->
+        <div class="panel" th:if="${reactivationRequests != null}">
+            <div class="panel-header">
+                <div class="panel-title">🔒 Account Reactivation Requests</div>
+                <div class="count-badge"
+                     th:text="${#lists.size(reactivationRequests)} + ' pending'">0 pending</div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(reactivationRequests)}">
+                <div class="empty-icon">✅</div>
+                <div class="empty-text">No pending reactivation requests</div>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(reactivationRequests)}" style="overflow:auto;">
+                <table class="table" style="width:100%; border-collapse:collapse;">
+                    <thead>
+                    <tr>
+                        <th style="text-align:left; padding:10px 12px; color:#a8bdb8; font-size:0.952rem; letter-spacing:.06em; text-transform:uppercase;">Email</th>
+                        <th style="text-align:left; padding:10px 12px; color:#a8bdb8; font-size:0.952rem; letter-spacing:.06em; text-transform:uppercase;">Concern</th>
+                        <th style="text-align:left; padding:10px 12px; color:#a8bdb8; font-size:0.952rem; letter-spacing:.06em; text-transform:uppercase;">Submitted</th>
+                        <th style="text-align:left; padding:10px 12px; color:#a8bdb8; font-size:0.952rem; letter-spacing:.06em; text-transform:uppercase;">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reactivationRequests}"
+                        style="border-top:1px solid #1f3040;">
+                        <td style="padding:12px; color:#e8edeb; font-size:1.098rem;" th:text="${r.email}">email</td>
+                        <td style="padding:12px; color:#cfe2dc; font-size:1.049rem; max-width:520px;">
+                            <div th:text="${r.message}">message</div>
+                        </td>
+                        <td style="padding:12px; color:#96b7ae; font-size:1rem;"
+                            th:text="${r.createdAt != null ? #temporals.format(r.createdAt,'dd MMM yyyy, HH:mm') : '—'}">—</td>
+                        <td style="padding:12px;">
+                            <form method="post" th:action="@{'/admin/reactivation-requests/' + ${r.id} + '/activate'}"
+                                  style="display:flex; gap:8px; align-items:center;">
+                                <input type="text" name="adminNote" placeholder="Admin note (optional)"
+                                       style="flex:1; min-width:180px; background:#0b1b18; border:1px solid #1f3040; color:#e8edeb; border-radius:10px; padding:9px 10px; font-size:1rem; outline:none;">
+                                <button type="submit"
+                                        style="padding:9px 12px; border-radius:10px; border:1px solid #2f7d54; background:#2f7d5420; color:#9fe7c0; font-weight:700; cursor:pointer;">
+                                    Activate
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FARMER PROFILES PANEL -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🌾 Farmer Profiles — Review & Approve</div>
+                <div class="count-badge" th:text="${#lists.size(farmers)} + ' farmers'">0</div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(farmers)}">
+                <div class="empty-icon">🌾</div>
+                <div class="empty-text">No farmer profiles submitted yet</div>
+            </div>
+
+            <div class="farmer-cards" th:if="${!#lists.isEmpty(farmers)}">
+                <div class="farmer-card" th:each="fp : ${farmers}">
+
+                    <!-- LEFT: Info -->
+                    <div class="farmer-card-info">
+                        <div class="farmer-card-header">
+                            <div class="avatar" th:text="${#strings.substring(fp.user.fullName,0,1)}">F</div>
+                            <div>
+                                <div class="farmer-name" th:text="${fp.user.fullName}">Name</div>
+                                <div class="farmer-email" th:text="${fp.user.email}">email</div>
+                            </div>
+                            <div class="farmer-status-badge">
+                                <span th:if="${fp.isApproved}"    class="badge badge-approved">✓ Approved</span>
+                                <span th:unless="${fp.isApproved}" class="badge badge-pending">⏳ Pending</span>
+                            </div>
+                        </div>
+
+                        <div class="farmer-details-grid">
+                            <div class="detail-item">
+                                <div class="detail-label">📱 Phone</div>
+                                <div class="detail-value" th:text="${fp.phone}">—</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">🪪 NIC</div>
+                                <div class="detail-value" th:text="${fp.nic}">—</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">📍 Region</div>
+                                <div class="detail-value" th:text="${fp.region}">—</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">📅 Submitted</div>
+                                <div class="detail-value"
+                                     th:text="${fp.createdAt != null ? #temporals.format(fp.createdAt, 'dd MMM yyyy') : '—'}">—</div>
+                            </div>
+                        </div>
+
+                        <!-- PENDING: Approve / Reject buttons -->
+                        <div class="farmer-actions" th:unless="${fp.isApproved}">
+                            <div class="action-label">Admin Action Required:</div>
+                            <div class="action-buttons">
+                                <button class="btn-approve-big" th:data-profile-id="${fp.id}">
+                                    ✓ Approve Farmer
+                                </button>
+                                <button class="btn-reject-big" th:data-profile-id="${fp.id}">
+                                    ✗ Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- APPROVED: Show verified badge status + deactivate option -->
+                        <div th:if="${fp.isApproved}"
+                             style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; margin-top:.75rem;">
+
+                            <!-- Approved label -->
+                            <span style="color:#4caf82; font-size:1rem;">✅ Approved</span>
+
+                            <!-- Deactivated badge (account-level) -->
+                            <span th:if="${fp.user.isActive != null and !fp.user.isActive}"
+                                  style="background:#e0555518; border:1px solid #e0555540; color:#ffb7b0; border-radius:20px; padding:.2rem .7rem; font-size:0.878rem; font-weight:700;">
+                                🔒 Deactivated
+                            </span>
+
+                            <!-- Pending reactivation request: activate directly from request -->
+                            <form th:if="${fp.user.isActive != null and !fp.user.isActive and reactivationRequestByUserId != null and reactivationRequestByUserId[fp.user.id] != null}"
+                                  method="post"
+                                  th:action="@{'/admin/reactivation-requests/' + ${reactivationRequestByUserId[fp.user.id].id} + '/activate'}"
+                                  style="display:inline-flex; gap:.5rem; align-items:center;">
+                                <input type="hidden" name="adminNote"
+                                       value="Activated from Farmer Management (reactivation request).">
+                                <button type="submit"
+                                        style="padding:.35rem .85rem; border-radius:7px; background:#2f7d5418; border:1px solid #2f7d5440; color:#9fe7c0; font-family:var(--font-sans); font-size:0.915rem; cursor:pointer; font-weight:700;">
+                                    ✅ Activate (requested)
+                                </button>
+                            </form>
+
+                            <!-- GRANT VERIFIED BADGE — only if not yet verified -->
+                            <!-- Uses null-safe check: treats null as not verified -->
+                            <form th:if="${fp.user.isVerified == null or !fp.user.isVerified}"
+                                  th:action="@{/admin/farmers/{id}/verify(id=${fp.id})}"
+                                  method="post" style="display:inline;">
+                                <button type="submit"
+                                        style="padding:.35rem .85rem; border-radius:7px; background:#4caf8215; border:1px solid #4caf8240; color:#4caf82; font-family:var(--font-sans); font-size:0.915rem; cursor:pointer;"
+                                        onclick="return confirm('Grant Verified badge to this farmer? This confirms their documents and quality meet platform standards.')">
+                                    ✓ Grant Verified Badge
+                                </button>
+                            </form>
+
+                            <!-- VERIFIED: Show badge + revoke option -->
+                            <span th:if="${fp.user.isVerified != null and fp.user.isVerified}"
+                                  style="display:inline-flex; align-items:center; gap:.5rem;">
+                                <span style="background:#4caf8220; border:1px solid #4caf8240; color:#4caf82; border-radius:20px; padding:.2rem .7rem; font-size:0.878rem; font-weight:600;">
+                                    ✓ Verified
+                                </span>
+                                <form th:action="@{/admin/farmers/{id}/revoke-verify(id=${fp.id})}"
+                                      method="post" style="display:inline;">
+                                    <button type="submit"
+                                            style="padding:.25rem .65rem; border-radius:7px; background:transparent; border:1px solid #e0555530; color:#e05555; font-family:var(--font-sans); font-size:0.854rem; cursor:pointer;"
+                                            onclick="return confirm('Revoke this farmer\'s verified status?')">
+                                        Revoke
+                                    </button>
+                                </form>
+                            </span>
+
+                            <!-- DEACTIVATE BUTTON -->
+                            <!-- th:data-* passes values safely to JavaScript -->
+                            <button class="btn-deactivate"
+                                    th:data-user-id="${fp.user.id}"
+                                    th:data-user-name="${fp.user.fullName}"
+                                    onclick="showDeactivateModal(this.dataset.userId, this.dataset.userName)"
+                                    style="padding:.35rem .85rem; border-radius:7px; background:#e0555510; border:1px solid #e0555530; color:#e05555; font-family:var(--font-sans); font-size:0.915rem; cursor:pointer;">
+                                🚫 Deactivate Account
+                            </button>
+                        </div>
+
+                        <div class="farmer-approved-note" th:if="${fp.isApproved}" style="display:none;"></div>
+                    </div>
+
+                    <!-- RIGHT: Certification Document (image OR pdf/doc) -->
+                    <div class="farmer-card-doc"
+                         th:with="cu=${fp.certificationUrl},
+                                  hasDoc=${cu != null and #strings.startsWith(cu, '/uploads')},
+                                  lower=${hasDoc ? #strings.toLowerCase(cu) : ''},
+                                  isImage=${hasDoc and (#strings.endsWith(lower,'.jpg') or #strings.endsWith(lower,'.jpeg') or #strings.endsWith(lower,'.png') or #strings.endsWith(lower,'.webp') or #strings.endsWith(lower,'.gif'))},
+                                  fileName=${hasDoc ? #strings.substringAfter(#strings.substringAfter(cu,'/certifications/'),'_') : ''}">
+
+                        <div class="doc-label">📄 Certification Document</div>
+
+                        <!-- IMAGE CERT — clickable to open full-size -->
+                        <a th:if="${hasDoc and isImage}"
+                           th:href="${cu}" target="_blank" rel="noopener"
+                           style="display:block;">
+                            <img th:src="${cu}"
+                                 th:alt="'Certification — ' + ${fp.user.fullName}"
+                                 class="cert-doc-img"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            <div class="no-doc" style="display:none;">
+                                <div style="font-size:2.08rem;opacity:0.3;">🖼</div>
+                                <div>Preview unavailable</div>
+                            </div>
+                        </a>
+
+                        <!-- NON-IMAGE CERT (PDF / DOC / etc) -->
+                        <a th:if="${hasDoc and !isImage}"
+                           th:href="${cu}" target="_blank" rel="noopener"
+                           class="cert-doc-file">
+                            <div class="cert-doc-file-icon">📄</div>
+                            <div class="cert-doc-file-info">
+                                <div class="cert-doc-file-name"
+                                     th:text="${fileName != '' ? fileName : 'Certification document'}">document.pdf</div>
+                                <div class="cert-doc-file-hint">Click to open in new tab ↗</div>
+                            </div>
+                        </a>
+
+                        <!-- OPEN IN NEW TAB LINK (only when doc exists) -->
+                        <a th:if="${hasDoc and isImage}"
+                           th:href="${cu}" target="_blank" rel="noopener"
+                           class="cert-doc-open">Open full size ↗</a>
+
+                        <!-- NO DOCUMENT -->
+                        <div th:unless="${hasDoc}" class="no-doc">
+                            <div style="font-size:2.08rem;opacity:0.3;">📄</div>
+                            <div>No document uploaded</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT SUBMISSIONS PANEL -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📦 Product Submissions — Review & Add to System</div>
+                <div class="count-badge" th:text="${#lists.size(submissions)} + ' submissions'">0</div>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(submissions)}">
+                <div class="empty-icon">📦</div>
+                <div class="empty-text">No product submissions yet</div>
+            </div>
+            <table th:if="${!#lists.isEmpty(submissions)}">
+                <thead>
+                <tr>
+                    <th>Farmer</th><th>Spice</th><th>Category</th>
+                    <th>Qty (kg)</th><th>Suggested Price</th><th>Harvest</th>
+                    <th>Status</th><th>QR Code</th><th>Admin Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="sub : ${submissions}">
+                    <td>
+                        <div class="name" th:text="${sub.farmer.fullName}">Farmer</div>
+                        <div class="email" th:text="${sub.farmer.email}">email</div>
+                    </td>
+                    <td>
+                        <div class="name" th:text="${sub.spiceName}">Spice</div>
+                        <div class="email" th:text="${sub.description}">Desc</div>
+                    </td>
+                    <td th:text="${sub.category}">—</td>
+                    <td th:text="${sub.quantityKg} + ' kg'">0 kg</td>
+                    <td th:text="'LKR ' + ${sub.pricePerKg} + '/kg'">LKR 0</td>
+                    <td th:text="${sub.harvestDate}">—</td>
+                    <td>
+                        <span th:if="${sub.status.name() == 'PENDING'}"  class="badge badge-pending">⏳ Pending</span>
+                        <span th:if="${sub.status.name() == 'APPROVED'}" class="badge badge-approved">✓ Approved</span>
+                        <span th:if="${sub.status.name() == 'REJECTED'}" class="badge badge-rejected">✗ Rejected</span>
+                    </td>
+
+                    <!-- ── QR CODE COLUMN ──
+                         For approved submissions a Batch is auto-created with a QR code.
+                         Admin can preview the QR here and download it as a PNG. -->
+                    <td>
+                        <div th:with="b=${batchBySub != null ? batchBySub.get(sub.id) : null}">
+                            <div th:if="${b != null and b.qrCodePath != null}"
+                                 style="display:flex; flex-direction:column; align-items:center; gap:.35rem;">
+                                <img th:src="${b.qrCodePath}"
+                                     alt="Batch QR"
+                                     style="width:72px; height:72px; background:#fff; padding:3px; border-radius:6px; border:1px solid #1f3040;">
+                                <div style="font-size:0.82rem; color:#4cb8a8; font-weight:600; letter-spacing:.5px;"
+                                     th:text="${b.batchCode}">BATCH-CODE</div>
+                                <a th:href="@{'/qr/batch/' + ${b.id}}"
+                                   style="font-size:0.854rem; color:#e8c96a; text-decoration:none; padding:.25rem .55rem;
+                                          border:1px solid #e8c96a40; border-radius:6px;">
+                                    ⬇ Download
+                                </a>
+                            </div>
+                            <span th:unless="${b != null and b.qrCodePath != null}"
+                                  style="color:#567068; font-size:0.878rem;">—</span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div th:if="${sub.status.name() == 'PENDING'}" class="approve-form">
+                            <form th:action="@{/admin/submissions/{id}/approve(id=${sub.id})}" method="post">
+                                <div style="display:flex;gap:0.4rem;align-items:center;margin-bottom:0.4rem;">
+                                    <input type="number" name="finalPrice"
+                                           th:placeholder="'LKR ' + ${sub.pricePerKg}"
+                                           step="0.01" min="0"
+                                           class="price-input">
+                                    <button type="submit" class="btn-approve-sm">✓ Add to System</button>
+                                </div>
+                            </form>
+                            <button class="btn-reject-sm" th:data-sub-id="${sub.id}">✗ Reject submission</button>
+                        </div>
+                        <span th:unless="${sub.status.name() == 'PENDING'}" class="muted" style="font-size:0.878rem;">Processed</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg">Done</span></div>
+<script th:src="@{/js/farmers.js}"></script>
+
+<!-- DEACTIVATE MODAL -->
+<div id="deactivateModal"
+     style="display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.8); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+    <div style="background:#0d1214; border:1px solid #1f3040; border-radius:16px; padding:2rem; width:460px; max-width:90vw;">
+        <form id="deactivateModalForm" method="post">
+            <h3 style="font-family:var(--font-display); color:#e8c96a; margin-bottom:.5rem; font-size:1.352rem;">
+                🚫 Deactivate Account
+            </h3>
+            <p style="font-size:1rem; color:#a8bdb8; margin-bottom:1.25rem;">
+                Provide a reason —
+                <strong id="deactivateTargetName" style="color:#e8edeb;"></strong>
+                will see this when they try to login.
+            </p>
+            <textarea id="deactivateReason"
+                      name="reason"
+                      placeholder="e.g. Multiple quality complaints received. Account suspended pending review."
+                      style="width:100%; background:#111a1d; border:1px solid #1f3040; border-radius:9px; padding:.75rem; color:#e8edeb; font-family:var(--font-sans); font-size:1.037rem; resize:vertical; min-height:80px; outline:none; margin-bottom:1rem;"
+                      required></textarea>
+            <div style="display:flex; gap:.75rem;">
+                <button type="button" onclick="closeDeactivateModal()"
+                        style="flex:1; padding:.7rem; border-radius:8px; border:1px solid #1f3040; background:transparent; color:#567068; font-family:var(--font-sans); cursor:pointer;">
+                    Cancel
+                </button>
+                <button type="submit"
+                        style="flex:2; padding:.7rem; border-radius:8px; border:1px solid #e0555540; background:#e0555515; color:#e05555; font-family:var(--font-sans); font-weight:600; cursor:pointer;">
+                    🚫 Confirm Deactivation
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Target user ID set when modal opens
+    let deactivateUserId = null;
+
+    // Called by the Deactivate button using data-user-id and data-user-name attributes
+    // This avoids Thymeleaf/JavaScript quote escaping issues
+    function showDeactivateModal(userId, userName) {
+        deactivateUserId = userId;
+        document.getElementById('deactivateTargetName').textContent = userName;
+        document.getElementById('deactivateReason').value = '';
+        const form = document.getElementById('deactivateModalForm');
+        form.action = '/admin/farmers/users/' + deactivateUserId + '/deactivate';
+        document.getElementById('deactivateModal').style.display = 'flex';
+    }
+
+    function closeDeactivateModal() {
+        document.getElementById('deactivateModal').style.display = 'none';
+        deactivateUserId = null;
+    }
+</script>
+
+</body>
+</html>

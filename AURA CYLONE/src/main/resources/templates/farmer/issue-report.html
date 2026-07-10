@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Issue Report — Aura Ceylon</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        .nav{background:var(--surface);border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;padding:0 1.6rem;height:64px;}
+        .brand{font-family:var(--font-display);font-weight:700;color:var(--gold2);text-decoration:none;font-size:1.3rem;}
+        .nav-links{display:flex;gap:.75rem;align-items:center;}
+        .pill{padding:.45rem .9rem;border-radius:999px;border:1px solid var(--border2);color:var(--text2);text-decoration:none;font-size:0.952rem;}
+        .pill:hover{color:var(--gold2);border-color:#c9a84c40;}
+        .pill.primary{background:var(--gold);border-color:var(--gold);color:#1a1208;font-weight:700;}
+        .wrap{max-width:980px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+        .title{font-family:var(--font-display);font-size:2.184rem;color:var(--gold2);font-weight:700;margin-bottom:.25rem;}
+        .sub{color:var(--text2);font-size:1.049rem;margin-bottom:1.25rem;}
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.3rem 1.4rem;margin-bottom:1rem;}
+        .row{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;}
+        .mono{font-family:'DM Mono',monospace;}
+        .badge{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .75rem;border-radius:999px;font-size:0.878rem;font-weight:700;letter-spacing:.06em;border:1px solid;}
+        .b-NOTICE{background:#4a8fcc15;color:var(--blue);border-color:#4a8fcc40;}
+        .b-WARNING{background:#e8a84c15;color:var(--amber);border-color:#e8a84c40;}
+        .b-RECALL{background:#e0555515;color:var(--danger);border-color:#e0555540;}
+        .label{font-size:0.82rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.25rem;}
+        .val{color:var(--text);font-size:1.122rem;}
+        .msg{white-space:pre-line;color:var(--text2);font-size:1.098rem;line-height:1.7;margin-top:.65rem;}
+        table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px;border:1px solid var(--border);}
+        th,td{padding:.75rem .9rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;}
+        th{background:var(--surface2);font-size:0.83rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+        tr:last-child td{border-bottom:none;}
+        .muted{color:var(--muted);font-size:1rem;}
+    </style>
+</head>
+<body>
+<nav class="nav">
+    <a class="brand" th:href="@{/farmer/dashboard}">🌿 Aura Ceylon</a>
+    <div class="nav-links">
+        <a class="pill" th:href="@{/notifications}">🔔 Notifications</a>
+        <a class="pill" th:href="@{'/trace/' + ${batch.batchCode}}">Open public trace →</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="pill primary" style="cursor:pointer;">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="wrap">
+    <div class="title">Product Issue Report</div>
+    <div class="sub">Full details for the issue notice posted against your batch.</div>
+
+    <div class="card">
+        <div class="row">
+            <div>
+                <div class="label">Batch Code</div>
+                <div class="val mono" th:text="${batch.batchCode}">BATCH-XXXX</div>
+            </div>
+            <div>
+                <div class="label">Spice</div>
+                <div class="val" th:text="${batch.submission != null ? batch.submission.spiceName : '—'}">—</div>
+            </div>
+            <div>
+                <div class="label">Severity</div>
+                <span class="badge" th:classappend="${' b-' + notice.severity}"
+                      th:text="${notice.severity}">WARNING</span>
+            </div>
+            <div>
+                <div class="label">Posted</div>
+                <div class="val" th:text="${notice.createdAt != null ? #temporals.format(notice.createdAt,'dd MMM yyyy, HH:mm') : '—'}">—</div>
+            </div>
+        </div>
+
+        <div style="margin-top:1rem;">
+            <div class="label">Title</div>
+            <div class="val" th:text="${notice.title}">Title</div>
+            <div class="msg" th:text="${notice.message}">Message</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row" style="align-items:center;">
+            <div>
+                <div class="label">Customer complaints linked</div>
+                <div class="val"><span class="mono" th:text="${complaintCount}">0</span> total</div>
+            </div>
+            <div class="muted">Showing latest 10 complaints (if any).</div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(complaints)}" class="muted" style="margin-top:.8rem;">
+            No complaints recorded for this batch.
+        </div>
+
+        <table th:if="${!#lists.isEmpty(complaints)}" style="margin-top:.9rem;">
+            <thead>
+            <tr>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Description</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${complaints}">
+                <td th:text="${c.typeLabel}">Type</td>
+                <td th:text="${c.status}">PENDING</td>
+                <td class="mono" th:text="${c.createdAt != null ? #temporals.format(c.createdAt,'dd MMM yyyy, HH:mm') : '—'}">—</td>
+                <td th:text="${c.description}">desc</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+

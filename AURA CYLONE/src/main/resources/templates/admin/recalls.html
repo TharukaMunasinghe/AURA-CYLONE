@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Product Issue Notices — Admin</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        nav{position:sticky;top:0;z-index:100;background:rgba(6,9,10,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:68px;}
+        .nav-brand-name{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--gold2);text-decoration:none;}
+        .nav-btn{padding:.45rem 1rem;border-radius:7px;font-size:0.952rem;text-decoration:none;border:1px solid var(--border2);color:var(--text2);background:transparent;}
+        .nav-btn:hover{color:var(--gold2);}
+
+        .page-wrap{max-width:1100px;margin:0 auto;padding:2rem 2.5rem;}
+        .page-title{font-family:var(--font-display);font-size:2.08rem;font-weight:700;color:var(--gold2);margin-bottom:.3rem;}
+        .page-sub{color:var(--text2);font-size:1.037rem;margin-bottom:1.5rem;}
+
+        .flash-ok{background:#4caf8215;color:var(--green);border:1px solid #4caf8230;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:1.037rem;}
+        .flash-err{background:#e0555515;color:var(--danger);border:1px solid #e0555530;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:1.037rem;}
+
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.75rem;margin-bottom:1.5rem;}
+        .card h2{font-family:var(--font-display);font-size:1.352rem;color:var(--gold2);margin-bottom:1rem;}
+
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.25rem;}
+        label{font-size:0.854rem;color:var(--text2);letter-spacing:.1em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:.4rem;}
+        select,input[type=text],textarea{background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:.65rem .85rem;border-radius:8px;font-size:1.074rem;width:100%;font-family:inherit;}
+        textarea{min-height:90px;resize:vertical;grid-column:1 / -1;}
+        .full{grid-column:1 / -1;}
+        .btn-primary{background:var(--gold);color:#1a1208;border:none;padding:.7rem 1.4rem;border-radius:8px;font-weight:600;font-size:1.037rem;cursor:pointer;}
+        .btn-primary:hover{background:var(--gold2);}
+
+        table{width:100%;border:1px solid var(--border);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;background:var(--surface);}
+        th,td{padding:.8rem 1rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+        th{background:var(--surface2);font-size:0.854rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+        tr:last-child td{border-bottom:none;}
+        .mono{font-family:'DM Mono',monospace;color:var(--gold2);font-size:1rem;}
+        .sev{display:inline-block;padding:.22rem .7rem;border-radius:20px;font-size:0.82rem;font-weight:600;letter-spacing:.05em;border:1px solid;}
+        .sev-NOTICE{background:#4a8fcc15;color:var(--blue);border-color:#4a8fcc40;}
+        .sev-WARNING{background:#e8a84c15;color:var(--amber);border-color:#e8a84c40;}
+        .sev-RECALL{background:#e0555515;color:var(--danger);border-color:#e0555540;}
+        .active-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem;}
+        .active-yes{background:var(--green);box-shadow:0 0 6px var(--green);}
+        .active-no{background:var(--muted);}
+
+        .btn-sm{padding:.3rem .7rem;border:1px solid var(--border2);color:var(--text2);font-size:0.878rem;border-radius:6px;text-decoration:none;cursor:pointer;background:transparent;font-family:inherit;}
+        .btn-sm:hover{color:var(--gold2);}
+        .btn-del{color:var(--danger);border-color:#e0555540;}
+        .btn-del:hover{color:var(--danger);border-color:var(--danger);}
+    </style>
+</head>
+<body>
+<nav>
+    <a class="nav-brand-name" th:href="@{/admin/dashboard}">🌿 Aura Ceylon · Admin</a>
+    <div style="display:flex;gap:.65rem">
+        <a th:href="@{/admin/dashboard}" class="nav-btn">🏠 Dashboard</a>
+        <a th:href="@{/admin/complaints}" class="nav-btn">📩 Complaints</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="nav-btn">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="page-wrap">
+    <div class="page-title">Product Issue Notices</div>
+    <div class="page-sub">
+        Post a public notice on a specific batch. Active notices are shown as a banner on the batch's trace page so
+        customers are transparently informed.
+        <span th:text="${activeCount} + ' active notice(s)'" style="color:var(--gold2); font-weight:600;">0 active</span>
+    </div>
+
+    <div th:if="${success}" class="flash-ok" th:text="${success}">ok</div>
+    <div th:if="${error}" class="flash-err" th:text="${error}">err</div>
+
+    <div class="card">
+        <h2>🚨 Post a new notice</h2>
+        <form th:action="@{/admin/recalls/create}" method="post">
+            <div class="form-grid">
+                <div>
+                    <label>Batch *</label>
+                    <input type="text" name="batchCode" required
+                           placeholder="Enter batch code (e.g. BATCH-2026-001)…">
+                </div>
+                <div>
+                    <label>Severity *</label>
+                    <select name="severity" required>
+                        <option value="NOTICE">Notice (informational)</option>
+                        <option value="WARNING">Warning (possible issue)</option>
+                        <option value="RECALL">Recall (do not consume)</option>
+                    </select>
+                </div>
+                <div class="full">
+                    <label>Title *</label>
+                    <input type="text" name="title" required
+                           placeholder="e.g. Packaging defect reported on some units">
+                </div>
+                <textarea name="message" required minlength="15"
+                          placeholder="Explain what the issue is, what customers should do, and how the batch will be remedied."></textarea>
+            </div>
+            <div style="margin-top:1rem; display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn-primary">Post Notice</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>📢 All notices</h2>
+
+        <div th:if="${notices.isEmpty()}" style="padding:1rem; color:var(--muted); font-size:1.074rem;">
+            No product issue notices posted yet.
+        </div>
+
+        <table th:if="${!notices.isEmpty()}">
+            <thead>
+            <tr><th></th><th>Batch</th><th>Severity</th><th>Title / Message</th><th>Posted</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="n : ${notices}">
+                <td>
+                    <span class="active-dot" th:classappend="${n.active} ? 'active-yes' : 'active-no'"></span>
+                    <span style="font-size:0.878rem; color:var(--text2);" th:text="${n.active} ? 'Active' : 'Resolved'">Active</span>
+                </td>
+                <td class="mono" th:text="${n.batch != null ? n.batch.batchCode : '—'}">BATCH</td>
+                <td><span class="sev" th:classappend="'sev-' + ${n.severity}" th:text="${n.severity}">NOTICE</span></td>
+                <td>
+                    <div style="font-weight:500;" th:text="${n.title}">Title</div>
+                    <div style="font-size:0.952rem; color:var(--text2); margin-top:.25rem; max-width:360px;" th:text="${n.message}">message…</div>
+                </td>
+                <td style="font-size:0.927rem; color:var(--text2);"
+                    th:text="${#temporals.format(n.createdAt,'dd MMM yyyy, HH:mm')}">—</td>
+                <td style="display:flex; gap:.4rem; flex-direction:column;">
+                    <form th:if="${n.active}" th:action="@{'/admin/recalls/' + ${n.id} + '/resolve'}" method="post">
+                        <button type="submit" class="btn-sm">✓ Resolve</button>
+                    </form>
+                    <form th:action="@{'/admin/recalls/' + ${n.id} + '/delete'}" method="post"
+                          onsubmit="return confirm('Delete this notice permanently?')">
+                        <button type="submit" class="btn-sm btn-del">🗑 Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title th:text="'Batch ' + ${batch.batchCode} + ' — Aura Ceylon'">Batch — Aura Ceylon</title>
+    <style>
+        *{box-sizing:border-box; margin:0; padding:0;}
+        body{background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh;}
+        a{color:inherit; text-decoration:none;}
+
+        /* NAV */
+        .nav{
+            background:var(--surface); padding:1rem 2rem; display:flex; align-items:center;
+            justify-content:space-between; border-bottom:1px solid var(--border);
+        }
+        .nav-brand{font-family:var(--font-display); font-size:1.352rem; font-weight:700; color:var(--gold2);}
+        .nav-links{display:flex; align-items:center; gap:1.5rem;}
+        .nav-links a{font-size:1rem; color:var(--text2); transition:color .2s;}
+        .nav-links a:hover{color:var(--gold2);}
+        .nav-links a.is-active{color:var(--gold2);}
+        .nav-btn{background:var(--gold); color:#000; padding:.5rem 1.2rem; border-radius:20px;
+                 font-weight:600; font-size:0.952rem; border:none; cursor:pointer;}
+        .nav-btn:hover{background:var(--gold2);}
+
+        /* LAYOUT */
+        .container{max-width:980px; margin:0 auto; padding:2.5rem 1.5rem 4rem;}
+
+        .crumbs{
+            font-size:0.915rem; color:var(--muted);
+            letter-spacing:.04em; margin-bottom:1.2rem;
+        }
+        .crumbs a{color:var(--text2);}
+        .crumbs a:hover{color:var(--gold2);}
+
+        /* HEADER */
+        .header{
+            display:flex; justify-content:space-between; align-items:flex-start;
+            gap:1.5rem; flex-wrap:wrap; margin-bottom:1.75rem;
+        }
+        .header-left{flex:1; min-width:260px;}
+        .batch-code{
+            display:inline-block; font-family:'DM Mono',monospace; font-size:1rem;
+            color:var(--gold2); background:var(--gold-soft); border:1px solid #c9a84c33;
+            padding:.35rem .75rem; border-radius:7px; letter-spacing:.04em;
+            margin-bottom:.9rem;
+        }
+        .spice-name{
+            font-family:var(--font-display); font-size:2.704rem; font-weight:700;
+            line-height:1.1; margin-bottom:.4rem;
+        }
+        .spice-category{
+            font-size:0.878rem; color:var(--muted); letter-spacing:.12em;
+            text-transform:uppercase;
+        }
+        .verified-badge{
+            display:inline-flex; align-items:center; gap:.4rem; background:var(--green-soft);
+            border:1px solid #4cb8a833; border-radius:20px; padding:.4rem 1rem;
+            font-size:0.878rem; color:var(--green2); letter-spacing:.08em;
+            font-weight:600;
+        }
+
+        /* PRODUCT CARD */
+        .product-card{
+            background:var(--surface); border:1px solid var(--border); border-radius:16px;
+            overflow:hidden; display:grid; grid-template-columns:280px 1fr;
+            margin-bottom:1.5rem;
+        }
+        .product-card .img-wrap{
+            background:#0f1f1a; display:flex; align-items:center; justify-content:center;
+            min-height:260px;
+        }
+        .product-card .img-wrap img{
+            width:100%; height:100%; object-fit:cover; display:block;
+        }
+        .product-card .img-placeholder{
+            font-size:3.64rem; opacity:.35;
+        }
+        .product-card .body{
+            padding:1.75rem; display:flex; flex-direction:column; gap:.9rem;
+        }
+        .harvest-badge{
+            display:inline-flex; align-items:center; gap:.45rem; background:var(--gold-soft);
+            border:1px solid #c9a84c33; border-radius:8px; padding:.35rem .8rem;
+            font-size:0.878rem; color:var(--gold2); align-self:flex-start;
+        }
+        .product-desc{font-size:1.098rem; line-height:1.65; color:var(--text2);}
+
+        .benefits{
+            background:var(--green-soft); border:1px solid #4cb8a822; border-radius:10px;
+            padding:.9rem 1rem;
+        }
+        .benefits-label{
+            font-size:0.82rem; color:var(--green2); letter-spacing:.12em;
+            text-transform:uppercase; margin-bottom:.4rem; font-weight:600;
+        }
+        .benefits-text{font-size:1rem; color:var(--text2); line-height:1.55;}
+
+        /* SECTION */
+        .section{
+            background:var(--surface); border:1px solid var(--border); border-radius:14px;
+            padding:1.5rem 1.75rem; margin-bottom:1.25rem;
+        }
+        .section-label{
+            font-size:0.82rem; color:var(--muted); letter-spacing:.14em;
+            text-transform:uppercase; font-weight:600; margin-bottom:1rem;
+            display:flex; align-items:center; gap:.5rem;
+        }
+        .section-label::after{content:''; flex:1; height:1px; background:var(--border);}
+
+        .detail-grid{
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+            gap:.75rem;
+        }
+        .detail-item{
+            background:var(--bg2); border:1px solid var(--border2); border-radius:10px;
+            padding:.85rem 1rem;
+        }
+        .detail-label{
+            font-size:0.82rem; color:var(--muted); letter-spacing:.1em;
+            text-transform:uppercase; margin-bottom:.3rem;
+        }
+        .detail-value{font-size:1.122rem; color:var(--text); font-weight:500;}
+        .detail-value.mono{font-family:'DM Mono',monospace; color:var(--gold2);}
+        .detail-value.green{color:var(--green2);}
+
+        /* SACHETS */
+        .sachet-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.75rem;}
+        .sachet-card{
+            background:var(--bg2); border:1px solid var(--border2); border-radius:10px;
+            padding:1rem; text-align:center;
+        }
+        .sachet-size-label{font-size:0.82rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase;}
+        .sachet-size{font-family:var(--font-display); font-size:1.56rem; font-weight:600; color:var(--text);}
+        .sachet-price{font-size:1.196rem; color:var(--gold2); font-weight:600; margin:.3rem 0;}
+        .sachet-stock{font-size:0.854rem; color:var(--green2);}
+
+        .empty-note{
+            font-size:1rem; color:var(--muted); padding:.6rem 0;
+        }
+
+        /* CTA ROW */
+        .cta-row{
+            display:flex; gap:.75rem; margin-top:1.75rem; flex-wrap:wrap;
+        }
+        .cta-btn{
+            display:inline-flex; align-items:center; gap:.4rem;
+            padding:.7rem 1.3rem; border-radius:10px; font-size:1rem; font-weight:600;
+            transition:all .15s;
+        }
+        .cta-primary{background:var(--gold); color:#000;}
+        .cta-primary:hover{background:var(--gold2);}
+        .cta-secondary{border:1px solid var(--border2); color:var(--text2);}
+        .cta-secondary:hover{border-color:var(--gold2); color:var(--gold2);}
+
+        /* PRIVACY NOTE */
+        .privacy-note{
+            background:var(--bg2); border:1px dashed var(--border2); border-radius:12px;
+            padding:1rem 1.25rem; font-size:0.952rem; color:var(--text2);
+            display:flex; gap:.75rem; align-items:flex-start;
+            margin-bottom:1.25rem;
+        }
+        .privacy-note .icon{font-size:1.188rem;}
+        .privacy-note strong{color:var(--gold2);}
+
+        footer{
+            text-align:center; padding:2rem; color:var(--muted); font-size:0.915rem;
+            border-top:1px solid var(--border);
+        }
+
+        @media (max-width:640px){
+            .product-card{grid-template-columns:1fr;}
+            .product-card .img-wrap{min-height:200px;}
+            .spice-name{font-size:2.08rem;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+    <a th:href="@{/}" class="nav-brand">🌿 Aura Ceylon</a>
+    <div class="nav-links">
+        <a th:href="@{/shop}">Shop</a>
+        <a th:href="@{/trace}">QR Trace</a>
+        <a th:href="@{/batches}" class="is-active">Batch Trace</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="nav-btn">Login</a>
+        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/dashboard}">My Dashboard</a>
+        <a sec:authorize="hasRole('ADMIN')"      th:href="@{/admin/dashboard}">Admin</a>
+        <a sec:authorize="hasRole('FARMER')"     th:href="@{/farmer/dashboard}">Farmer</a>
+        <a sec:authorize="hasRole('BULK_BUYER')" th:href="@{/b2b/dashboard}">B2B</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="nav-btn">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="crumbs">
+        <a th:href="@{/batches}">← Back to all batches</a>
+    </div>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <div class="batch-code" th:text="${batch.batchCode}">BATCH-2026-001</div>
+            <h1 class="spice-name" th:text="${batch.submission.spiceName}">Ceylon Cinnamon</h1>
+            <div class="spice-category" th:text="${batch.submission.category}">Whole Spices</div>
+        </div>
+        <div class="verified-badge">✓ Verified Batch</div>
+    </div>
+
+    <!-- ACTIVE RECALL / ISSUE NOTICE -->
+    <div th:if="${activeRecall != null}"
+         th:with="sev=${activeRecall.severity.name()}"
+         th:style="'background:' + (${sev == 'RECALL'} ? '#3a0f0f' : (${sev == 'WARNING'} ? '#3a2a0a' : '#0f2538')) +
+                   '; border:1px solid ' + (${sev == 'RECALL'} ? '#e05555' : (${sev == 'WARNING'} ? '#e8a84c' : '#4a8fcc')) +
+                   '; border-radius:14px; padding:1.1rem 1.25rem; display:flex; gap:1rem; align-items:flex-start; margin-bottom:1.25rem;'">
+        <span style="font-size:1.664rem;"
+              th:text="${sev == 'RECALL'} ? '🚨' : (${sev == 'WARNING'} ? '⚠️' : 'ℹ️')">⚠️</span>
+        <div style="flex:1;">
+            <div th:style="'font-weight:700; font-size:1.159rem; margin-bottom:.35rem; color:' +
+                           (${sev == 'RECALL'} ? '#ffb4b4' : (${sev == 'WARNING'} ? '#ffd89a' : '#b3d4f2')) + ';'"
+                 th:text="${activeRecall.title}">Notice title</div>
+            <div style="font-size:1.037rem; color:var(--text2); line-height:1.55;"
+                 th:text="${activeRecall.message}">Message…</div>
+            <div style="font-size:0.854rem; color:var(--muted); margin-top:.45rem;"
+                 th:text="'Posted ' + ${#temporals.format(activeRecall.createdAt,'dd MMM yyyy, HH:mm')} + ' · Severity: ' + ${activeRecall.severity}">
+                Posted …
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPIRY WARNING (no admin recall, but product past best-before) -->
+    <div th:if="${activeRecall == null and isExpired}"
+         style="background:#3a2a0a; border:1px solid #e8a84c; border-radius:14px; padding:1rem 1.25rem;
+                display:flex; gap:.9rem; align-items:flex-start; margin-bottom:1.25rem;">
+        <span style="font-size:1.456rem;">⌛</span>
+        <div style="font-size:1.037rem; color:var(--text2); line-height:1.55;">
+            <strong style="color:#ffd89a;">Past best-before date.</strong>
+            This batch was harvested more than 24 months ago — aroma and flavour may be reduced. We recommend checking packaging for any shop-level expiry label before use.
+        </div>
+    </div>
+
+    <!-- PRIVACY NOTE — explains why farmer info isn't shown here -->
+    <div class="privacy-note">
+        <span class="icon">🔒</span>
+        <div>
+            <strong>Product-only view.</strong>
+            Farmer identity and full provenance story are revealed when the batch QR code is scanned.
+            <a th:href="@{'/trace/' + ${batch.batchCode}}" style="color:var(--gold2); font-weight:600;">Open full QR trace →</a>
+        </div>
+    </div>
+
+    <!-- PRODUCT CARD -->
+    <div class="product-card">
+        <div class="img-wrap">
+            <img th:if="${productImageUrl != null and !productImageUrl.isEmpty()}"
+                 th:src="${productImageUrl}"
+                 th:alt="${batch.submission.spiceName}"
+                 onerror="this.onerror=null; this.style.display='none'; this.parentElement.querySelector('.img-placeholder').style.display='flex';">
+            <span class="img-placeholder"
+                  style="display:none;"
+                  th:unless="${productImageUrl != null and !productImageUrl.isEmpty()}">🌿</span>
+        </div>
+        <div class="body">
+            <div class="harvest-badge" th:if="${batch.submission.harvestDate != null}">
+                🌾 Harvested <span th:text="${#temporals.format(batch.submission.harvestDate, 'MMMM yyyy')}">January 2026</span>
+            </div>
+            <div class="product-desc"
+                 th:text="${batch.submission.description != null and !batch.submission.description.isEmpty() ? batch.submission.description : 'No additional product description provided.'}">
+                Product description.
+            </div>
+
+            <div class="benefits"
+                 th:if="${batch.submission.uniqueBenefits != null and !batch.submission.uniqueBenefits.isEmpty()}">
+                <div class="benefits-label">✨ Unique Benefits</div>
+                <div class="benefits-text" th:text="${batch.submission.uniqueBenefits}">Health benefits…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BATCH DETAILS -->
+    <div class="section">
+        <div class="section-label">📦 Batch Details</div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="detail-label">Batch Code</div>
+                <div class="detail-value mono" th:text="${batch.batchCode}">BATCH-2026-001</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Region</div>
+                <div class="detail-value" th:text="${batch.submission.region != null ? batch.submission.region : '—'}">Matale</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Harvest Date</div>
+                <div class="detail-value"
+                     th:text="${batch.submission.harvestDate != null ? #temporals.format(batch.submission.harvestDate, 'dd MMM yyyy') : '—'}">01 Jan 2026</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Batch Created</div>
+                <div class="detail-value"
+                     th:text="${batch.createdAt != null ? #temporals.format(batch.createdAt, 'dd MMM yyyy') : '—'}">15 Jan 2026</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Total Quantity</div>
+                <div class="detail-value"
+                     th:text="${batch.quantityKg != null ? batch.quantityKg + ' kg' : '—'}">50 kg</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Packed Date</div>
+                <div class="detail-value"
+                     th:text="${packedDate != null ? #temporals.format(packedDate,'dd MMM yyyy') : '—'}">01 Jan 2026</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Best Before</div>
+                <div class="detail-value" th:classappend="${isExpired} ? 'green' : ''"
+                     th:style="${isExpired} ? 'color:#e8a84c;' : ''"
+                     th:text="${expiryDate != null ? #temporals.format(expiryDate,'dd MMM yyyy') : '—'}">01 Jan 2028</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Lab Results</div>
+                <div class="detail-value green"
+                     th:text="${(batch.labResults != null and !batch.labResults.isEmpty()) ? batch.labResults : 'Pending verification'}">Verified</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Availability</div>
+                <div class="detail-value"
+                     th:with="st=${batch.status != null ? batch.status.name() : 'AVAILABLE'}"
+                     th:style="${st == 'AVAILABLE' ? 'color:#4caf82;' : (st == 'LOW_STOCK' ? 'color:#e8a84c;' : 'color:#e05555;')}"
+                     th:text="${st == 'AVAILABLE' ? 'In stock' : (st == 'LOW_STOCK' ? 'Low stock — limited sachets remaining' : (st == 'OUT_OF_STOCK' ? 'Sold out' : 'Archived'))}">
+                    In stock
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USAGE & STORAGE GUIDANCE -->
+    <div class="section" th:if="${storageTip != null or usageTip != null}">
+        <div class="section-label">🌿 Usage & Storage</div>
+        <div class="detail-grid">
+            <div class="detail-item" th:if="${usageTip != null}" style="grid-column: span 2;">
+                <div class="detail-label">How to use</div>
+                <div class="detail-value" style="font-weight:400; line-height:1.55; font-size:1.074rem; color:var(--text2);"
+                     th:text="${usageTip}">Best added towards the end of cooking…</div>
+            </div>
+            <div class="detail-item" th:if="${storageTip != null}" style="grid-column: span 2;">
+                <div class="detail-label">Storage guidance</div>
+                <div class="detail-value" style="font-weight:400; line-height:1.55; font-size:1.074rem; color:var(--text2);"
+                     th:text="${storageTip}">Store in a cool, dry place…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SACHETS / BUY -->
+    <div class="section"
+         th:if="${batch.price100g != null or batch.price250g != null or batch.price500g != null}">
+        <div class="section-label">🛒 Available Pack Sizes</div>
+        <div class="sachet-row">
+            <div class="sachet-card" th:if="${batch.price100g != null}">
+                <div class="sachet-size-label">Pack Size</div>
+                <div class="sachet-size">100g</div>
+                <div class="sachet-price"
+                     th:text="'LKR ' + ${#numbers.formatDecimal(batch.price100g, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                <div class="sachet-stock"
+                     th:text="${batch.stock100g != null ? batch.stock100g + ' in stock' : 'Stock TBA'}">0 in stock</div>
+            </div>
+            <div class="sachet-card" th:if="${batch.price250g != null}">
+                <div class="sachet-size-label">Pack Size</div>
+                <div class="sachet-size">250g</div>
+                <div class="sachet-price"
+                     th:text="'LKR ' + ${#numbers.formatDecimal(batch.price250g, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                <div class="sachet-stock"
+                     th:text="${batch.stock250g != null ? batch.stock250g + ' in stock' : 'Stock TBA'}">0 in stock</div>
+            </div>
+            <div class="sachet-card" th:if="${batch.price500g != null}">
+                <div class="sachet-size-label">Pack Size</div>
+                <div class="sachet-size">500g</div>
+                <div class="sachet-price"
+                     th:text="'LKR ' + ${#numbers.formatDecimal(batch.price500g, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                <div class="sachet-stock"
+                     th:text="${batch.stock500g != null ? batch.stock500g + ' in stock' : 'Stock TBA'}">0 in stock</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA ROW -->
+    <div class="cta-row">
+        <a th:href="@{/shop}" class="cta-btn cta-primary">🛍 Shop This Spice</a>
+        <a th:href="@{'/trace/' + ${batch.batchCode}}" class="cta-btn cta-secondary">🔍 Full QR Trace (inc. Farmer)</a>
+        <a sec:authorize="hasRole('CUSTOMER')"
+           th:href="@{/customer/complaints/new(batchId=${batch.id}, productName=${batch.submission.spiceName})}"
+           class="cta-btn cta-secondary">⚠️ Report an issue</a>
+        <a th:href="@{/batches}" class="cta-btn cta-secondary">← All Batches</a>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Aura Ceylon · Transparent Spice Sourcing from Sri Lanka
+</footer>
+
+</body>
+</html>

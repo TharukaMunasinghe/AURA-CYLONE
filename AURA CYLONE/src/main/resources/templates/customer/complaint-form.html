@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Raise a Complaint — Aura Ceylon</title>
+    <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        .page-wrap{max-width:820px;margin:0 auto;padding:2.5rem;}
+        .page-title{font-family:var(--font-display);font-size:2.08rem;font-weight:700;color:var(--gold2);margin-bottom:.35rem;}
+        .page-sub{color:var(--text2);font-size:1.074rem;margin-bottom:1.75rem;}
+        .flash-err{background:#e0555515;color:var(--danger);border:1px solid #e0555530;padding:.85rem 1.1rem;border-radius:10px;font-size:1.025rem;margin-bottom:1.2rem;}
+
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.75rem 2rem;}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.25rem;}
+        .field{display:flex;flex-direction:column;gap:.4rem;}
+        .field.full{grid-column:1 / -1;}
+        label{font-size:0.854rem;color:var(--text2);letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+        .hint{font-size:0.878rem;color:var(--muted);}
+        input[type=text], textarea, select, input[type=file]{
+            background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+            padding:.65rem .85rem;border-radius:8px;font-size:1.074rem;font-family:inherit;width:100%;
+        }
+        textarea{min-height:120px;resize:vertical;}
+
+        .actions{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;gap:.75rem;flex-wrap:wrap;}
+        .btn-primary{background:var(--gold);color:#1a1208;border:none;padding:.8rem 1.6rem;border-radius:8px;font-weight:600;font-size:1.074rem;cursor:pointer;text-decoration:none;}
+        .btn-primary:hover{background:var(--gold2);}
+        .btn-ghost{color:var(--text2);padding:.6rem 1rem;border:1px solid var(--border2);border-radius:8px;text-decoration:none;font-size:1rem;}
+        .btn-ghost:hover{color:var(--gold2);}
+
+        .privacy{margin-top:1rem;font-size:0.952rem;color:var(--muted);background:var(--surface2);border-left:3px solid var(--gold-dim);padding:.75rem 1rem;border-radius:6px;line-height:1.55;}
+    </style>
+</head>
+<body>
+<nav th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+
+<div class="page-wrap">
+    <div class="page-title">Raise a quality complaint</div>
+    <div class="page-sub">We take product quality seriously. Tell us what went wrong and our team will investigate within 2 business days.</div>
+
+    <div th:if="${error}" class="flash-err" th:text="${error}">Error.</div>
+
+    <form th:action="@{/customer/complaints/submit}" method="post" enctype="multipart/form-data" class="card">
+        <div class="grid">
+
+            <div class="field">
+                <label>Order</label>
+                <select name="orderId">
+                    <option value="">— Not related to a specific order —</option>
+                    <option th:each="o : ${orders}"
+                            th:value="${o.id}"
+                            th:selected="${selectedOrderId != null and selectedOrderId == o.id}"
+                            th:text="'Order #' + ${o.id} + ' · ' + ${#temporals.format(o.createdAt,'dd MMM yyyy')} + ' · ' + ${o.status}">
+                        Order #1
+                    </option>
+                </select>
+                <span class="hint">Pick the order this complaint is about, if any.</span>
+            </div>
+
+            <div class="field">
+                <label>Product name</label>
+                <input type="text" name="productName" placeholder="e.g. Cinnamon"
+                       th:value="${productName}">
+                <span class="hint">Type the product name as it appears on your order.</span>
+            </div>
+
+            <input type="hidden" name="batchId" th:value="${selectedBatchId}"/>
+
+            <div class="field">
+                <label>Complaint type *</label>
+                <select name="complaintType" required>
+                    <option value="" disabled selected>Select category</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.name().replace('_',' ').toLowerCase()}">type</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Supporting photo (optional)</label>
+                <input type="file" name="image" accept="image/*">
+                <span class="hint">Upload a photo of the issue if you can.</span>
+            </div>
+
+            <div class="field full">
+                <label>Describe the issue *</label>
+                <textarea name="description" required minlength="10"
+                          placeholder="Example: The cinnamon sticks in batch BATCH-2026-003 arrived with a musty smell and one pack was broken in transit."></textarea>
+                <span class="hint">Minimum 10 characters. The more detail you share, the faster we can resolve this.</span>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/customer/complaints}" class="btn-ghost">Cancel</a>
+            <button type="submit" class="btn-primary">📩 Submit complaint</button>
+        </div>
+
+        <div class="privacy">
+            <strong style="color:var(--gold2);">Your privacy matters.</strong>
+            Your complaint is only visible to you and the Aura Ceylon admin team — never to farmers or other customers. Photos you upload are stored securely and used only for investigating your case.
+        </div>
+    </form>
+</div>
+</body>
+</html>

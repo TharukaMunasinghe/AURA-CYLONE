@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>Aura Ceylon — My Orders</title>
+    <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; }
+
+        .page-wrap { max-width:900px; margin:0 auto; padding:2.5rem; }
+        .page-title { font-family:var(--font-display); font-size:2.288rem; font-weight:700; color:var(--gold2); margin-bottom:.4rem; }
+        .page-sub { color:var(--text2); font-size:1.037rem; margin-bottom:2rem; }
+
+        .empty-state { text-align:center; padding:5rem 2rem; }
+        .empty-state .icon { font-size:3.64rem; margin-bottom:1rem; }
+        .empty-state h2 { font-family:var(--font-display); font-size:1.872rem; color:var(--text2); margin-bottom:.75rem; }
+        .empty-state p { color:var(--muted); margin-bottom:2rem; }
+
+        .order-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin-bottom:1.25rem; overflow:hidden; }
+        .order-header { display:flex; align-items:center; justify-content:space-between; padding:1.1rem 1.5rem; border-bottom:1px solid var(--border); }
+        .order-id { font-family:'DM Mono',monospace; font-size:1.037rem; color:var(--gold2); }
+        .order-date { font-size:0.952rem; color:var(--muted); }
+        .order-status { padding:.3rem .75rem; border-radius:20px; font-size:0.878rem; font-weight:600; }
+        .status-CONFIRMED, .status-DELIVERED { background:#4caf8215; color:var(--green); border:1px solid #4caf8230; }
+        .status-PENDING { background:var(--gold-dim); color:var(--gold); border:1px solid #c9a84c30; }
+        .status-CANCELLED { background:#e0555515; color:#e05555; border:1px solid #e0555530; }
+        .status-PROCESSING, .status-SHIPPED { background:#1a4a8015; color:#4a8fcc; border:1px solid #4a8fcc30; }
+
+        .order-items { padding:1rem 1.5rem; }
+        .order-item-row { display:flex; justify-content:space-between; align-items:center; padding:.5rem 0; border-bottom:1px solid var(--border); font-size:1.013rem; }
+        .order-item-row:last-child { border-bottom:none; }
+        .item-name { color:var(--text2); }
+        .item-badge { display:inline-block; background:var(--gold-dim); color:var(--gold); border-radius:10px; padding:.1rem .5rem; font-size:0.83rem; margin-left:.4rem; }
+        .item-subtotal { font-family:'DM Mono',monospace; color:var(--text); }
+
+        .order-footer { display:flex; justify-content:space-between; align-items:center; padding:.85rem 1.5rem; background:var(--surface2); border-top:1px solid var(--border); }
+        .order-total { font-weight:600; }
+        .order-total span { font-family:'DM Mono',monospace; color:var(--gold2); }
+        .txn-id { font-size:0.891rem; color:var(--muted); font-family:'DM Mono',monospace; }
+
+        .inline-cta { padding:.65rem 1.4rem; border-radius:7px; font-size:0.952rem; text-decoration:none; border:1px solid var(--border2); color:var(--text2); display:inline-flex; align-items:center; }
+        .inline-cta:hover { color:var(--gold2); border-color:var(--gold-dim); }
+    </style>
+</head>
+<body>
+<nav th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+
+<div class="page-wrap">
+    <div class="page-title">My Orders</div>
+    <p class="page-sub" th:text="${orders.size()} + ' order(s) placed'">0 orders placed</p>
+
+    <div th:if="${orders.isEmpty()}" class="empty-state">
+        <div class="icon">📦</div>
+        <h2>No orders yet</h2>
+        <p>You haven't placed any orders. Browse our premium spices!</p>
+        <a href="/shop" class="inline-cta">Browse Spices</a>
+    </div>
+
+    <div th:each="order : ${orders}" class="order-card">
+        <div class="order-header">
+            <div>
+                <div class="order-id">Order #<span th:text="${order.id}"></span></div>
+                <div class="order-date" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}"></div>
+            </div>
+            <span class="order-status" th:classappend="'status-' + ${order.status}" th:text="${order.status}">CONFIRMED</span>
+        </div>
+
+        <div class="order-items">
+            <div th:each="item : ${order.items}" class="order-item-row">
+                <div class="item-name">
+                    <span th:text="${item.batch.submission.spiceName}">Spice</span>
+                    <span class="item-badge" th:text="${item.sizeLabel}">100g</span>
+                    <span style="color:var(--muted)"> × <span th:text="${item.quantity}">1</span></span>
+                </div>
+                <div class="item-subtotal">Rs. <span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="order-footer">
+            <div class="order-total">Total: <span>Rs. <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></span></div>
+            <div style="display:flex; gap:.75rem; align-items:center;">
+                <a th:href="@{/customer/complaints/new(orderId=${order.id})}"
+                   style="font-size:0.903rem; color:var(--text2); text-decoration:none; padding:.25rem .7rem; border:1px solid var(--border2); border-radius:6px;">
+                    ⚠️ Raise quality complaint
+                </a>
+                <div class="txn-id" th:text="'TXN: ' + ${order.transactionId}">TXN: —</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

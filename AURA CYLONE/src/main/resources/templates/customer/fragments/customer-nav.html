@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Fragment: customerNav — use on every customer-facing page + shop when showing customer chrome.
+  Include in <head>: <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+  Include in <body>: <nav th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+-->
+<body>
+<nav th:fragment="customerNav" class="cx-topnav" aria-label="Main navigation">
+    <a class="cx-nav-brand" th:href="@{/}">
+        <span class="cx-nav-leaf" aria-hidden="true">🌿</span>
+        <span class="cx-nav-title">Aura Ceylon</span>
+    </a>
+    <div class="cx-nav-group">
+        <a class="cx-nav-pill" th:href="@{/shop}">🛍️ Shop</a>
+        <a class="cx-nav-pill" th:href="@{/trace}">🔍 QR Trace</a>
+        <a class="cx-nav-pill" th:href="@{/batches}">📦 Batch Trace</a>
+
+        <th:block sec:authorize="hasRole('CUSTOMER')">
+            <a class="cx-nav-pill" th:href="@{/customer/dashboard}">🏠 Dashboard</a>
+            <a class="cx-nav-pill" th:href="@{/cart}">🛒 Cart</a>
+            <a class="cx-nav-pill" th:href="@{/customer/orders}">📦 Orders</a>
+            <a class="cx-nav-pill" th:href="@{/customer/complaints}">🛡️ Complaints</a>
+            <a class="cx-nav-pill cx-nav-pill--notify" th:href="@{/notifications}">
+                🔔 Notifications
+                <span class="cx-nav-badge" th:if="${notifUnread > 0}" th:text="${notifUnread}">0</span>
+            </a>
+        </th:block>
+
+        <a class="cx-nav-pill" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">⚙️ Admin</a>
+        <a class="cx-nav-pill" sec:authorize="hasRole('FARMER')" th:href="@{/farmer/dashboard}">🌾 Farmer</a>
+        <a class="cx-nav-pill" sec:authorize="hasRole('BULK_BUYER')" th:href="@{/b2b/dashboard}">📋 B2B</a>
+
+        <a class="cx-nav-pill" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="cx-nav-logout-form">
+            <button type="submit" class="cx-nav-pill cx-nav-pill--logout">Logout</button>
+        </form>
+    </div>
+</nav>
+</body>
+</html>

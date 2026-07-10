@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Create Batch</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;display:flex;}
+        .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0a1a0f,#0e1a12);border-right:1px solid var(--border2);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+        .sidebar-brand{padding:1.5rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;}
+        .brand-logo{width:38px;height:38px;border-radius:10px;overflow:hidden;border:1px solid var(--gold-dim);}
+        .brand-logo img{width:100%;height:100%;object-fit:cover;}
+        .brand-name{font-family:var(--font-display);font-size:1.134rem;font-weight:700;color:var(--gold2);}
+        .brand-role{font-size:0.82rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+        .sidebar-nav{flex:1;padding:1rem 0;}
+        .nav-label{font-size:0.82rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;padding:.75rem 1.25rem .4rem;}
+        .nav-item{display:flex;align-items:center;gap:.7rem;padding:.6rem 1.25rem;transition:all .2s;border-left:2px solid transparent;text-decoration:none;color:var(--muted);font-size:1rem;}
+        .nav-item:hover{background:#ffffff05;color:var(--text2);border-left-color:var(--border2);}
+        .nav-item.active{background:linear-gradient(90deg,#c9a84c12,transparent);color:var(--gold2);border-left-color:var(--gold);}
+        .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);}
+        .logout-btn{display:flex;align-items:center;gap:.6rem;width:100%;padding:.6rem .85rem;background:#e74c3c12;border:1px solid #e74c3c25;border-radius:8px;color:#e74c3c;font-family:var(--font-sans);font-size:0.952rem;text-decoration:none;}
+        .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+        .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.75rem;gap:.75rem;position:sticky;top:0;z-index:50;}
+        .topbar-title{font-family:var(--font-display);font-size:1.242rem;font-weight:600;color:var(--text);}
+        .breadcrumb{font-size:0.891rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;}
+        .breadcrumb a{color:var(--muted);text-decoration:none;}.breadcrumb a:hover{color:var(--gold);}
+        .topbar-actions{margin-left:auto;}
+        .admin-profile{display:flex;align-items:center;gap:.6rem;padding:.3rem .75rem;background:var(--surface3);border:1px solid var(--border2);border-radius:8px;}
+        .profile-avatar{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--green2),var(--green3));display:flex;align-items:center;justify-content:center;font-size:0.854rem;font-weight:600;color:var(--gold2);}
+        .profile-name{font-size:0.952rem;color:var(--text2);}
+        .page-content{padding:1.75rem;flex:1;}
+        .page-title{font-family:var(--font-display);font-size:1.716rem;font-weight:700;color:var(--text);margin-bottom:.3rem;}
+        .page-title span{color:var(--gold2);}
+        .page-sub{font-size:0.927rem;color:var(--muted);margin-bottom:1.75rem;}
+        .layout{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start;}
+        .card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;overflow:hidden;margin-bottom:1.25rem;}
+        .card-hdr{padding:.9rem 1.3rem;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:.5rem;}
+        .card-title{font-size:0.976rem;font-weight:600;color:var(--text2);}
+        .card-body{padding:1.3rem;}
+        .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+        .fg{display:flex;flex-direction:column;gap:.4rem;}
+        label{font-size:0.83rem;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+        input[type=text],input[type=number],select,textarea{background:var(--surface3);border:1px solid var(--border2);border-radius:8px;padding:.55rem .85rem;color:var(--text);font-family:var(--font-sans);font-size:1rem;outline:none;width:100%;transition:border-color .2s;}
+        input:focus,select:focus,textarea:focus{border-color:var(--gold-dim);}
+        input::placeholder,textarea::placeholder{color:var(--muted);}
+        select option{background:var(--surface2);}
+        textarea{resize:vertical;min-height:80px;}
+        .hint{font-size:0.82rem;color:var(--muted);margin-top:.2rem;}
+        .sub-opt{background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:.85rem 1rem;margin-bottom:.6rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.85rem;}
+        .sub-opt:hover{border-color:var(--border2);}
+        .sub-opt.sel{border-color:var(--gold);background:#c9a84c08;}
+        .sub-opt input[type=radio]{accent-color:var(--gold);width:15px;height:15px;flex-shrink:0;}
+        .sub-img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border2);background:var(--surface3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.352rem;}
+        .sub-name{font-size:1rem;color:var(--text);font-weight:500;}
+        .sub-meta{font-size:0.854rem;color:var(--muted);margin-top:.12rem;}
+        .sub-price{font-size:0.878rem;color:var(--gold);font-family:'DM Mono',monospace;margin-top:.08rem;}
+        .sachet-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem;}
+        .sachet-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
+        .sachet-size{font-family:var(--font-display);font-size:1.352rem;color:var(--gold2);margin-bottom:.25rem;}
+        .sachet-count{font-family:'DM Mono',monospace;font-size:1.188rem;color:var(--text);}
+        .sachet-price{font-size:0.878rem;color:var(--green-light);margin-top:.2rem;font-family:'DM Mono',monospace;}
+        .pct-label{font-size:0.82rem;color:var(--muted);margin-bottom:.5rem;}
+        input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;}
+        .summary-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;overflow:hidden;position:sticky;top:76px;}
+        .summary-hdr{padding:.9rem 1.3rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--green),var(--green2));}
+        .summary-title{font-size:0.976rem;font-weight:600;color:var(--gold2);}
+        .summary-body{padding:1.2rem;}
+        .sr{display:flex;justify-content:space-between;padding:.42rem 0;border-bottom:1px solid var(--border);font-size:0.952rem;}
+        .sr:last-child{border-bottom:none;}
+        .sr .l{color:var(--muted);}.sr .v{color:var(--text);font-family:'DM Mono',monospace;font-size:0.903rem;}
+        .sr.b .l{color:var(--text2);font-weight:600;}.sr.b .v{color:var(--gold2);font-size:1rem;}
+        .sr.profit .v{color:var(--green-light);}
+        .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.65rem 1.4rem;background:linear-gradient(135deg,var(--green2),var(--green3));border:1px solid var(--green3);border-radius:9px;color:var(--gold2);font-family:var(--font-sans);font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;width:100%;}
+        .btn-primary:hover{filter:brightness(1.1);}
+        .btn-sec{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1rem;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--font-sans);font-size:0.952rem;text-decoration:none;}
+        .warn{background:#f39c1215;border:1px solid #f39c1230;border-radius:8px;padding:.65rem .9rem;font-size:0.915rem;color:#f39c12;margin-top:.75rem;display:none;}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        .card{animation:fadeUp .4s ease both;}
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt=""></div>
+        <div><div class="brand-name">Aura Ceylon</div><div class="brand-role">Admin Portal</div></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span>📊</span> Dashboard</a>
+        <div class="nav-label">Inventory</div>
+        <a class="nav-item" href="#"><span>🌿</span> Products</a>
+        <a class="nav-item active" th:href="@{/admin/batches}"><span>📦</span> Batches</a>
+        <a class="nav-item" href="#"><span>🌾</span> Farmers</a>
+        <div class="nav-label">Finance</div>
+        <a class="nav-item" href="#"><span>💰</span> Payments</a>
+        <div class="nav-label">System</div>
+        <a class="nav-item" href="#"><span>👥</span> Users</a>
+    </nav>
+    <div class="sidebar-footer"><a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a></div>
+</aside>
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Create Batch</div>
+        <div class="breadcrumb"><span>›</span><a th:href="@{/admin/batches}">Batches</a><span>›</span><span style="color:var(--text2)">New</span></div>
+        <div class="topbar-actions"><div class="admin-profile"><div class="profile-avatar">AD</div><span class="profile-name">Admin</span></div></div>
+    </header>
+    <div class="page-content">
+        <div class="page-title">📦 Create <span>New Batch</span></div>
+        <div class="page-sub">Select a submission, set sachet split and pricing — everything calculates automatically.</div>
+        <form method="post" th:action="@{/admin/batches/create}">
+            <div class="layout">
+                <div>
+                    <!-- 1: Submission -->
+                    <div class="card">
+                        <div class="card-hdr"><span>1️⃣</span><div class="card-title">Select Farmer Submission</div></div>
+                        <div class="card-body">
+                            <div th:if="${#lists.isEmpty(submissions)}" style="text-align:center;padding:2rem;color:var(--muted);font-size:1rem;">No approved submissions available.</div>
+                            <div th:each="sub : ${submissions}" class="sub-opt"
+                                 th:onclick="'selectSub('+${sub.id}+',\''+${sub.spiceName}+'\','+${sub.quantityKg}+','+${sub.pricePerKg}+',this)'">
+                                <input type="radio" name="submissionId" th:value="${sub.id}" required>
+                                <div class="sub-img" th:if="${sub.productImageUrl != null}"><img th:src="${sub.productImageUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:7px;" alt=""></div>
+                                <div class="sub-img" th:unless="${sub.productImageUrl != null}">🌿</div>
+                                <div>
+                                    <div class="sub-name" th:text="${sub.spiceName}+' · '+${sub.quantityKg}+' kg'">Cinnamon</div>
+                                    <div class="sub-meta" th:text="${sub.farmer.fullName}+' · '+${sub.region}+' · '+${#temporals.format(sub.harvestDate,'dd MMM yyyy')}">Farmer</div>
+                                    <div class="sub-price" th:text="'LKR '+${#numbers.formatDecimal(sub.pricePerKg,1,'COMMA',2,'POINT')}+'/kg'">LKR</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 2: Pricing -->
+                    <div class="card">
+                        <div class="card-hdr"><span>2️⃣</span><div class="card-title">Pricing & Costs</div></div>
+                        <div class="card-body">
+                            <div class="fgrid">
+                                <div class="fg"><label>Selling Price/kg (LKR) *</label><input type="number" name="sellingPricePerKg" id="sellingPrice" step="0.01" min="0" placeholder="e.g. 1800.00" required onchange="recalc()"><div class="hint">Sachet prices auto-calculate from this</div></div>
+                                <div class="fg"><label>Processing Cost (LKR)</label><input type="number" name="processingCost" id="processCost" step="0.01" min="0" value="0" onchange="recalc()"></div>
+                                <div class="fg"><label>Packaging Cost (LKR)</label><input type="number" name="packagingCost" id="packCost" step="0.01" min="0" value="0" onchange="recalc()"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 3: Sachet Split -->
+                    <div class="card">
+                        <div class="card-hdr"><span>3️⃣</span><div class="card-title">Sachet Distribution</div></div>
+                        <div class="card-body">
+                            <p style="font-size:0.952rem;color:var(--muted);margin-bottom:1rem;">Drag sliders to set how the total supply is split. Must total 100%.</p>
+                            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem;margin-bottom:1rem;">
+                                <div><div class="pct-label">100g packs — <span id="l100">40</span>%</div><input type="range" name="pct100g" id="pct100" min="0" max="100" value="40" oninput="sliderChange()"></div>
+                                <div><div class="pct-label">250g packs — <span id="l250">40</span>%</div><input type="range" name="pct250g" id="pct250" min="0" max="100" value="40" oninput="sliderChange()"></div>
+                                <div><div class="pct-label">500g packs — <span id="l500">20</span>%</div><input type="range" name="pct500g" id="pct500" min="0" max="100" value="20" oninput="sliderChange()"></div>
+                            </div>
+                            <div class="warn" id="pctWarn">⚠ Total must be 100%. Currently: <span id="pctTot">100</span>%</div>
+                            <div class="sachet-grid" style="margin-top:.85rem;">
+                                <div class="sachet-card"><div class="sachet-size">100g</div><div class="sachet-count" id="c100">—</div><div class="sachet-price" id="p100">—</div><div style="font-size:0.82rem;color:var(--muted);">sachets</div></div>
+                                <div class="sachet-card"><div class="sachet-size">250g</div><div class="sachet-count" id="c250">—</div><div class="sachet-price" id="p250">—</div><div style="font-size:0.82rem;color:var(--muted);">sachets</div></div>
+                                <div class="sachet-card"><div class="sachet-size">500g</div><div class="sachet-count" id="c500">—</div><div class="sachet-price" id="p500">—</div><div style="font-size:0.82rem;color:var(--muted);">sachets</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 4: Lab + Notes -->
+                    <div class="card">
+                        <div class="card-hdr"><span>4️⃣</span><div class="card-title">Lab Results & Notes</div></div>
+                        <div class="card-body" style="display:flex;flex-direction:column;gap:1rem;">
+                            <div class="fg"><label>Lab Results</label><input type="text" name="labResults" placeholder="e.g. ISO 22000 passed — moisture 12%"><div class="hint">Leave blank if pending</div></div>
+                            <div class="fg"><label>Notes</label><textarea name="notes" placeholder="Any batch notes..."></textarea></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:.75rem;">
+                        <a class="btn-sec" th:href="@{/admin/batches}">← Cancel</a>
+                        <button type="submit" class="btn-primary">✅ Create Batch &amp; Publish to Shop</button>
+                    </div>
+                </div>
+                <!-- Summary -->
+                <div>
+                    <div class="summary-card">
+                        <div class="summary-hdr"><div class="summary-title">📊 Live Summary</div></div>
+                        <div class="summary-body">
+                            <div class="sr"><span class="l">Submission</span><span class="v" id="s-sub">—</span></div>
+                            <div class="sr"><span class="l">Quantity</span><span class="v" id="s-qty">—</span></div>
+                            <div class="sr"><span class="l">Supply Value</span><span class="v" id="s-supply">—</span></div>
+                            <div class="sr"><span class="l">Commission 15%</span><span class="v" id="s-comm">—</span></div>
+                            <div class="sr"><span class="l">Farmer Payable</span><span class="v" id="s-farmer">—</span></div>
+                            <div class="sr"><span class="l">Processing</span><span class="v" id="s-proc">LKR 0.00</span></div>
+                            <div class="sr"><span class="l">Packaging</span><span class="v" id="s-pkg">LKR 0.00</span></div>
+                            <div class="sr b"><span class="l">Total Cost</span><span class="v" id="s-cost">—</span></div>
+                            <div class="sr b"><span class="l">Revenue</span><span class="v" id="s-rev">—</span></div>
+                            <div class="sr profit b"><span class="l">Est. Profit</span><span class="v" id="s-profit">—</span></div>
+                            <div style="border-top:1px solid var(--border);margin-top:.5rem;padding-top:.75rem;">
+                                <div style="font-size:0.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;">Sachets</div>
+                                <div class="sr"><span class="l">100g</span><span class="v" id="ss100">—</span></div>
+                                <div class="sr"><span class="l">250g</span><span class="v" id="ss250">—</span></div>
+                                <div class="sr"><span class="l">500g</span><span class="v" id="ss500">—</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    let qty=0,ppkg=0;
+    function fmt(n){return 'LKR '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+    function selectSub(id,name,q,p,el){
+        document.querySelectorAll('.sub-opt').forEach(e=>e.classList.remove('sel'));
+        el.classList.add('sel'); qty=parseFloat(q); ppkg=parseFloat(p);
+        document.getElementById('s-sub').textContent=name;
+        document.getElementById('s-qty').textContent=q+' kg';
+        recalc();
+    }
+    function sliderChange(){
+        const p1=+document.getElementById('pct100').value,p2=+document.getElementById('pct250').value,p3=+document.getElementById('pct500').value;
+        document.getElementById('l100').textContent=p1;document.getElementById('l250').textContent=p2;document.getElementById('l500').textContent=p3;
+        const tot=p1+p2+p3; document.getElementById('pctTot').textContent=tot;
+        document.getElementById('pctWarn').style.display=tot!==100?'block':'none';
+        recalc();
+    }
+    function recalc(){
+        if(!qty)return;
+        const sell=parseFloat(document.getElementById('sellingPrice').value)||0;
+        const proc=parseFloat(document.getElementById('processCost').value)||0;
+        const pack=parseFloat(document.getElementById('packCost').value)||0;
+        const p1=+document.getElementById('pct100').value,p2=+document.getElementById('pct250').value,p3=+document.getElementById('pct500').value;
+        const sv=ppkg*qty,comm=sv*0.15,fp=sv-comm,tc=fp+proc+pack,rev=sell*qty,profit=rev-tc;
+        document.getElementById('s-supply').textContent=fmt(sv);
+        document.getElementById('s-comm').textContent=fmt(comm);
+        document.getElementById('s-farmer').textContent=fmt(fp);
+        document.getElementById('s-proc').textContent=fmt(proc);
+        document.getElementById('s-pkg').textContent=fmt(pack);
+        document.getElementById('s-cost').textContent=fmt(tc);
+        document.getElementById('s-rev').textContent=sell?fmt(rev):'—';
+        const pe=document.getElementById('s-profit');pe.textContent=sell?fmt(profit):'—';pe.style.color=profit>=0?'var(--green-light)':'var(--danger)';
+        const tg=qty*1000,g1=tg*p1/100,g2=tg*p2/100,g3=tg-g1-g2;
+        const c1=Math.floor(g1/100),c2=Math.floor(g2/250),c3=Math.floor(g3/500);
+        const pr1=sell?(sell*0.1*1.05):0,pr2=sell?(sell*0.25*1.03):0,pr3=sell?(sell*0.5):0;
+        document.getElementById('c100').textContent=c1||'—';document.getElementById('c250').textContent=c2||'—';document.getElementById('c500').textContent=c3||'—';
+        document.getElementById('p100').textContent=sell?fmt(pr1):'—';document.getElementById('p250').textContent=sell?fmt(pr2):'—';document.getElementById('p500').textContent=sell?fmt(pr3):'—';
+        document.getElementById('ss100').textContent=c1||'—';document.getElementById('ss250').textContent=c2||'—';document.getElementById('ss500').textContent=c3||'—';
+    }
+</script>
+</body>
+</html>

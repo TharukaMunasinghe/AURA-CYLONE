@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Premium Membership — Aura Ceylon</title>
+    <link rel="stylesheet" th:href="@{/css/membership.css}"/>
+</head>
+<body>
+
+<nav class="topbar">
+    <div class="brand">🌿 Aura Ceylon</div>
+    <div class="topbar-right">
+        <a class="nav-link" href="/shop">← Shop</a>
+        <a class="logout-link" th:href="@{/logout}">Sign Out</a>
+    </div>
+</nav>
+
+<div class="page">
+
+    <!-- ALREADY PREMIUM -->
+    <div th:if="${isPremium}" class="premium-active-card">
+        <div class="premium-glow"></div>
+        <div class="premium-content">
+            <div class="crown">👑</div>
+            <h2>You're a Premium Member!</h2>
+            <p th:text="'Plan: ' + ${membership.plan.name()} + ' · Expires: ' + ${#temporals.format(membership.expiresAt, 'dd MMM yyyy')}">Plan info</p>
+            <div class="txn-id" th:text="'Transaction: ' + ${membership.transactionId}">TXN</div>
+            <form th:action="@{/membership/cancel}" method="post" style="margin-top:1.5rem;">
+                <button type="submit" class="btn-cancel-membership"
+                        onclick="return confirm('Are you sure you want to cancel your membership?')">
+                    Cancel Membership
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOT PREMIUM → SHOW PLANS -->
+    <div th:unless="${isPremium}">
+
+        <div class="page-header">
+            <div class="badge-new">✨ New Feature</div>
+            <h1>Upgrade to <span>Premium</span></h1>
+            <p>Unlock exclusive benefits and grow your business with Aura Ceylon Premium</p>
+        </div>
+
+        <div class="banner banner-cancelled" th:if="${param.cancelled != null}">
+            Your membership has been cancelled.
+        </div>
+
+        <!-- PLAN CARDS -->
+        <div class="plans-row">
+
+            <!-- MONTHLY -->
+            <div class="plan-card">
+                <div class="plan-name">Monthly</div>
+                <div class="plan-price">
+                    <span class="currency">LKR</span>
+                    <span class="amount">1,499</span>
+                    <span class="period">/month</span>
+                </div>
+                <div class="plan-desc">Perfect for trying out premium features</div>
+                <ul class="benefits">
+                    <li>✅ 5% discount on all B2C orders</li>
+                    <li>✅ 20% bulk discount for B2B buyers</li>
+                    <li>✅ Unlimited product submissions (Farmers)</li>
+                    <li>✅ Early access to new batches</li>
+                    <li>✅ Priority order processing</li>
+                    <li>✅ Premium badge on your profile</li>
+                </ul>
+                <a th:href="@{/membership/payment(plan='MONTHLY')}" class="btn-plan">
+                    Get Monthly Plan
+                </a>
+            </div>
+
+            <!-- ANNUAL (RECOMMENDED) -->
+            <div class="plan-card plan-featured">
+                <div class="plan-badge">⭐ Best Value</div>
+                <div class="plan-name">Annual</div>
+                <div class="plan-price">
+                    <span class="currency">LKR</span>
+                    <span class="amount">12,999</span>
+                    <span class="period">/year</span>
+                </div>
+                <div class="plan-desc">Save LKR 4,989 compared to monthly</div>
+                <ul class="benefits">
+                    <li>✅ Everything in Monthly</li>
+                    <li>✅ Featured listing on shop page</li>
+                    <li>✅ Dedicated support</li>
+                    <li>✅ Export documentation priority</li>
+                    <li>✅ Exclusive B2B partner network access</li>
+                    <li>✅ Annual membership certificate</li>
+                </ul>
+                <a th:href="@{/membership/payment(plan='ANNUAL')}" class="btn-plan btn-plan-featured">
+                    Get Annual Plan
+                </a>
+            </div>
+
+        </div>
+
+        <!-- BENEFITS BY ROLE -->
+        <div class="roles-section">
+            <h3>Benefits by role</h3>
+            <div class="roles-grid">
+                <div class="role-card">
+                    <div class="role-icon">🛍️</div>
+                    <div class="role-title">B2C Customer</div>
+                    <div class="role-benefit">5% off every order + early batch access</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon">🏭</div>
+                    <div class="role-title">B2B Buyer</div>
+                    <div class="role-benefit">20% bulk discount + priority processing</div>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon">🌾</div>
+                    <div class="role-title">Farmer</div>
+                    <div class="role-benefit">Unlimited submissions + featured shop listing</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

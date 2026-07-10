@@ -1,0 +1,112 @@
+/* ═══════════════════════════════════════════════════════════
+   Aura Ceylon — unified customer-facing top navigation
+═══════════════════════════════════════════════════════════ */
+@import url('theme.css');
+
+.cx-topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0 1.75rem;
+    min-height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    font-family: var(--font-sans);
+}
+
+.cx-nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.cx-nav-leaf {
+    font-size: 1.296rem;
+    line-height: 1;
+}
+
+.cx-nav-title {
+    font-family: var(--font-display);
+    font-size: 1.352rem;
+    font-weight: 700;
+    color: var(--gold2);
+    letter-spacing: 0.02em;
+}
+
+.cx-nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+}
+
+.cx-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.82rem;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    font-size: 0.952rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+}
+
+.cx-nav-pill:hover {
+    border-color: var(--border);
+    color: var(--gold2);
+}
+
+.cx-nav-pill--notify {
+    position: relative;
+}
+
+.cx-nav-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    background: #e05555;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    line-height: 1;
+}
+
+button.cx-nav-pill {
+    font: inherit;
+    font-family: inherit;
+}
+
+.cx-nav-logout-form {
+    display: inline;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 900px) {
+    .cx-topnav {
+        padding: 0.65rem 1rem;
+    }
+    .cx-nav-group {
+        justify-content: flex-start;
+    }
+}

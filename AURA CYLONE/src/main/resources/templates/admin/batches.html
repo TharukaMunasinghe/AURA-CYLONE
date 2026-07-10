@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <title>Aura Ceylon — Batches</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); min-height:100vh; display:flex; overflow-x:hidden; }
+
+        /* ── SIDEBAR ── */
+        .sidebar { width:var(--sidebar-w); background:linear-gradient(180deg,#0a1a0f 0%,#0e1a12 100%); border-right:1px solid var(--border2); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
+        .sidebar-brand { padding:1.5rem 1.25rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.75rem; }
+        .brand-logo { width:38px; height:38px; border-radius:10px; overflow:hidden; border:1px solid var(--gold-dim); flex-shrink:0; }
+        .brand-logo img { width:100%; height:100%; object-fit:cover; }
+        .brand-info .brand-name { font-family:var(--font-display); font-size:1.134rem; font-weight:700; color:var(--gold2); line-height:1; }
+        .brand-info .brand-role { font-size:0.82rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:.15rem; }
+        .sidebar-nav { flex:1; padding:1rem 0; overflow-y:auto; }
+        .nav-section-label { font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; padding:.75rem 1.25rem .4rem; }
+        .nav-item { display:flex; align-items:center; gap:.7rem; padding:.6rem 1.25rem; transition:all .2s; border-left:2px solid transparent; text-decoration:none; color:var(--muted); font-size:1rem; }
+        .nav-item:hover { background:#ffffff05; color:var(--text2); border-left-color:var(--border2); }
+        .nav-item.active { background:linear-gradient(90deg,#c9a84c12,transparent); color:var(--gold2); border-left-color:var(--gold); }
+        .nav-icon { font-size:1.098rem; width:18px; text-align:center; }
+        .nav-badge { margin-left:auto; background:var(--danger); color:#fff; font-size:0.82rem; font-weight:600; padding:.1rem .4rem; border-radius:10px; min-width:18px; text-align:center; }
+        .nav-badge.gold { background:var(--gold); color:#000; }
+        .sidebar-footer { padding:1rem 1.25rem; border-top:1px solid var(--border); }
+        .logout-btn { display:flex; align-items:center; gap:.6rem; width:100%; padding:.6rem .85rem; background:#e74c3c12; border:1px solid #e74c3c25; border-radius:8px; color:#e74c3c; font-family:var(--font-sans); font-size:0.952rem; cursor:pointer; transition:all .2s; text-decoration:none; }
+        .logout-btn:hover { background:#e74c3c20; border-color:#e74c3c50; }
+
+        /* ── MAIN ── */
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+        .topbar { height:60px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 1.75rem; gap:1rem; position:sticky; top:0; z-index:50; }
+        .topbar-title { font-family:var(--font-display); font-size:1.242rem; font-weight:600; color:var(--text); }
+        .topbar-actions { display:flex; align-items:center; gap:.75rem; margin-left:auto; }
+        .topbar-btn { width:34px; height:34px; border-radius:8px; background:var(--surface3); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:1.037rem; color:var(--text2); transition:all .2s; }
+        .topbar-btn:hover { border-color:var(--gold-dim); color:var(--gold); }
+        .admin-profile { display:flex; align-items:center; gap:.6rem; padding:.3rem .75rem; background:var(--surface3); border:1px solid var(--border2); border-radius:8px; }
+        .profile-avatar { width:26px; height:26px; border-radius:6px; background:linear-gradient(135deg,var(--green2),var(--green3)); display:flex; align-items:center; justify-content:center; font-size:0.854rem; font-weight:600; color:var(--gold2); }
+        .profile-name { font-size:0.952rem; color:var(--text2); }
+
+        /* ── PAGE ── */
+        .page-content { padding:1.75rem; flex:1; }
+        .page-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1.5rem; }
+        .page-title { font-family:var(--font-display); font-size:1.82rem; font-weight:700; color:var(--text); }
+        .page-title span { color:var(--gold2); }
+        .page-subtitle { font-size:0.915rem; color:var(--muted); margin-top:.25rem; }
+
+        .btn-primary { display:inline-flex; align-items:center; gap:.45rem; padding:.55rem 1.1rem; background:linear-gradient(135deg,var(--green2),var(--green3)); border:1px solid var(--green3); border-radius:8px; color:var(--gold2); font-family:var(--font-sans); font-size:0.976rem; font-weight:500; cursor:pointer; transition:all .2s; text-decoration:none; }
+        .btn-primary:hover { filter:brightness(1.1); }
+
+        /* ── STATS ── */
+        .stats-row { display:grid; grid-template-columns:1fr; gap:1rem; margin-bottom:1.5rem; animation:fadeUp .4s ease .05s both; max-width:320px; }
+        .stat-card { background:var(--surface); border:1px solid var(--border2); border-radius:14px; padding:1.15rem 1.25rem; position:relative; overflow:hidden; transition:all .3s; }
+        .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:0; transition:opacity .3s; }
+        .stat-card:hover { border-color:var(--gold-dim); transform:translateY(-2px); }
+        .stat-card:hover::before { opacity:1; }
+        .stat-label { font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-bottom:.5rem; }
+        .stat-value { font-family:var(--font-display); font-size:1.872rem; font-weight:700; color:var(--text); line-height:1; }
+        .stat-value span { color:var(--gold2); }
+        .stat-value small { font-size:1.08rem; color:var(--muted); }
+        .stat-icon { position:absolute; top:1rem; right:1rem; font-size:1.56rem; opacity:.12; }
+
+        /* ── PANEL ── */
+        .panel { background:var(--surface); border:1px solid var(--border2); border-radius:14px; overflow:hidden; animation:fadeUp .4s ease .15s both; }
+        .panel-header { padding:1rem 1.25rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+        .panel-title { font-size:1.037rem; font-weight:600; color:var(--text2); }
+        .search-input { background:var(--surface3); border:1px solid var(--border2); border-radius:7px; padding:.38rem .85rem .38rem 2rem; color:var(--text); font-family:var(--font-sans); font-size:0.952rem; outline:none; width:210px; }
+        .search-input:focus { border-color:var(--gold-dim); }
+        .search-input::placeholder { color:var(--muted); }
+        .search-wrap { position:relative; }
+        .search-wrap::before { content:'🔍'; position:absolute; left:.65rem; top:50%; transform:translateY(-50%); font-size:0.854rem; pointer-events:none; }
+
+        /* ── TABLE ── */
+        .data-table { width:100%; border-collapse:collapse; }
+        .data-table th { padding:.6rem 1.25rem; font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; text-align:left; background:var(--surface2); border-bottom:1px solid var(--border); white-space:nowrap; }
+        .data-table td { padding:.8rem 1.25rem; font-size:0.976rem; color:var(--text2); border-bottom:1px solid var(--border); vertical-align:middle; }
+        .data-table tr:last-child td { border-bottom:none; }
+        .data-table tr:hover td { background:#ffffff03; }
+
+        .batch-code { font-family:'DM Mono',monospace; font-size:0.903rem; color:var(--gold); }
+        .mono { font-family:'DM Mono',monospace; font-size:0.903rem; }
+        .text-green { color:var(--green-light); }
+        .text-red { color:var(--danger); }
+        .text-muted { color:var(--muted); font-size:0.854rem; }
+
+        .badge { display:inline-flex; align-items:center; gap:.25rem; padding:.18rem .55rem; border-radius:20px; font-size:0.82rem; font-weight:600; }
+        .badge-green { background:#27ae6015; color:var(--green-light); border:1px solid #27ae6030; }
+        .badge-muted { background:#ffffff08; color:var(--muted); border:1px solid var(--border2); }
+        .badge-amber { background:#e8a84c15; color:#e8a84c; border:1px solid #e8a84c40; }
+        .badge-red   { background:#e0555515; color:#e05555; border:1px solid #e0555540; }
+        .badge-gray  { background:#56706820; color:#a8bdb8; border:1px solid #56706840; }
+
+        .btn-view { display:inline-flex; align-items:center; gap:.3rem; padding:.25rem .65rem; background:var(--surface3); border:1px solid var(--border2); border-radius:6px; color:var(--text2); font-size:0.854rem; font-family:var(--font-sans); cursor:pointer; transition:all .2s; text-decoration:none; }
+        .btn-view:hover { border-color:var(--gold-dim); color:var(--gold); }
+
+        .empty-state { text-align:center; padding:3.5rem 1.25rem; color:var(--muted); }
+        .empty-icon { font-size:2.6rem; margin-bottom:1rem; opacity:.35; }
+        .empty-state p { font-size:1.037rem; margin-bottom:1.25rem; }
+
+        .toast-success { background:#27ae6018; border:1px solid #27ae6035; border-radius:10px; padding:.75rem 1.1rem; color:var(--green-light); font-size:0.976rem; display:flex; align-items:center; gap:.5rem; margin-bottom:1.25rem; }
+
+        @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo"><img th:src="@{/images/Aura_ceylon_logo.jpg}" alt="Logo"></div>
+        <div class="brand-info">
+            <div class="brand-name">Aura Ceylon</div>
+            <div class="brand-role">Admin Portal</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span class="nav-icon">📊</span> Dashboard</a>
+
+        <div class="nav-section-label">Orders</div>
+        <a class="nav-item" href="#"><span class="nav-icon">🛒</span> Retail Orders</a>
+        <a class="nav-item" href="#"><span class="nav-icon">🚢</span> Bulk Requests</a>
+
+        <div class="nav-section-label">Inventory</div>
+        <a class="nav-item" href="#"><span class="nav-icon">🌿</span> Products</a>
+        <a class="nav-item active" th:href="@{/admin/batches}"><span class="nav-icon">📦</span> Batches</a>
+        <a class="nav-item" href="#"><span class="nav-icon">🌾</span> Farmers</a>
+
+        <div class="nav-section-label">Finance</div>
+        <a class="nav-item" href="#"><span class="nav-icon">💰</span> Payments</a>
+
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" href="#"><span class="nav-icon">📢</span> Advertisements</a>
+        <a class="nav-item" th:href="@{/admin/users}"><span class="nav-icon">👥</span> Users</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a class="logout-btn" th:href="@{/logout}">🚪 Sign Out</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="topbar-title">Batch Management</div>
+        <div class="topbar-actions">
+            <div class="topbar-btn">🔔</div>
+            <div class="admin-profile">
+                <div class="profile-avatar">AD</div>
+                <span class="profile-name">Admin</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-content">
+
+        <!-- Toast -->
+        <div class="toast-success" th:if="${param.created}">✅ Batch created successfully!</div>
+
+        <!-- Header -->
+        <div class="page-header">
+            <div>
+                <div class="page-title">📦 <span>Batches</span></div>
+                <div class="page-subtitle" th:text="${#lists.size(batches)} + ' total batches in the system'">0 batches</div>
+            </div>
+            <a class="btn-primary" th:href="@{/admin/batches/create}">+ Create New Batch</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-label">Total Batches</div>
+                <div class="stat-value"><span th:text="${#lists.size(batches)}">0</span></div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🗂 All Batches</div>
+                <div class="search-wrap">
+                    <input class="search-input" type="text" placeholder="Search batches..." id="searchInput" onkeyup="filterTable()">
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(batches)}">
+                <div class="empty-icon">📦</div>
+                <p>No batches have been created yet.</p>
+                <a class="btn-primary" th:href="@{/admin/batches/create}">Create First Batch</a>
+            </div>
+
+            <table class="data-table" th:if="${!#lists.isEmpty(batches)}" id="batchTable">
+                <thead>
+                <tr>
+                    <th>Batch Code</th>
+                    <th>Spice / Farmer</th>
+                    <th>Qty (kg)</th>
+                    <th>Sell Price/kg</th>
+                    <th>Total Cost</th>
+                    <th>Profit</th>
+                    <th>Lab Results</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="batch : ${batches}">
+                    <td>
+                        <a class="batch-code"
+                           th:href="@{/admin/batches/{id}(id=${batch.id})}"
+                           th:text="${batch.batchCode}">BATCH-2026-001</a>
+                    </td>
+                    <td>
+                        <div style="font-size:0.976rem; color:var(--text); font-weight:500;" th:text="${batch.submission.spiceName}">Cinnamon</div>
+                        <div class="text-muted" th:text="${batch.submission.farmer.fullName}">Farmer Name</div>
+                    </td>
+                    <td class="mono" th:text="${#numbers.formatDecimal(batch.quantityKg, 1, 1)}">0.0</td>
+                    <td class="mono" th:text="'LKR ' + ${#numbers.formatDecimal(batch.sellingPricePerKg, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</td>
+                    <td class="mono" th:text="'LKR ' + ${#numbers.formatDecimal(batch.totalCost, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</td>
+                    <td>
+                            <span class="mono text-green" th:if="${batch.profit.compareTo(T(java.math.BigDecimal).ZERO) >= 0}"
+                                  th:text="'LKR ' + ${#numbers.formatDecimal(batch.profit, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                        <span class="mono text-red" th:if="${batch.profit.compareTo(T(java.math.BigDecimal).ZERO) < 0}"
+                              th:text="'LKR ' + ${#numbers.formatDecimal(batch.profit, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-green" th:if="${batch.labResults != null and !batch.labResults.isEmpty()}">✓ Done</span>
+                        <span class="badge badge-muted" th:unless="${batch.labResults != null and !batch.labResults.isEmpty()}">Pending</span>
+                    </td>
+                    <td>
+                        <span th:switch="${batch.status != null ? batch.status.name() : 'AVAILABLE'}">
+                            <span th:case="'AVAILABLE'"    class="badge badge-green">✓ Available</span>
+                            <span th:case="'LOW_STOCK'"    class="badge badge-amber">⚠ Low stock</span>
+                            <span th:case="'OUT_OF_STOCK'" class="badge badge-red">✗ Out of stock</span>
+                            <span th:case="'ARCHIVED'"     class="badge badge-gray">🗄 Archived</span>
+                        </span>
+                    </td>
+                    <td class="text-muted" th:text="${#temporals.format(batch.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                    <td style="display:flex; gap:.35rem; align-items:center;">
+                        <a class="btn-view" th:href="@{/admin/batches/{id}(id=${batch.id})}">👁 View</a>
+                        <form th:if="${batch.status == null or batch.status.name() != 'ARCHIVED'}"
+                              th:action="@{'/admin/batches/' + ${batch.id} + '/archive'}"
+                              method="post" style="display:inline;"
+                              onsubmit="return confirm('Archive this batch? It will be removed from the shop.');">
+                            <button type="submit"
+                                    style="background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:6px;padding:.25rem .55rem;font-size:0.854rem;cursor:pointer;">
+                                🗄 Archive
+                            </button>
+                        </form>
+                        <form th:if="${batch.status != null and batch.status.name() == 'ARCHIVED'}"
+                              th:action="@{'/admin/batches/' + ${batch.id} + '/unarchive'}"
+                              method="post" style="display:inline;">
+                            <button type="submit"
+                                    style="background:transparent;border:1px solid var(--border2);color:var(--green-light);border-radius:6px;padding:.25rem .55rem;font-size:0.854rem;cursor:pointer;">
+                                ↺ Restore
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('#batchTable tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+</script>
+</body>
+</html>

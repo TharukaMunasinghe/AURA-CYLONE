@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <meta charset="UTF-8">
+    <title>My Quality Complaints — Aura Ceylon</title>
+    <link rel="stylesheet" th:href="@{/css/customer-nav.css}"/>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;}
+        .nav-btn.primary{padding:.45rem 1rem;border-radius:7px;font-size:0.952rem;text-decoration:none;border:1px solid var(--gold);color:#1a1208;background:var(--gold);font-weight:600;display:inline-flex;align-items:center;gap:.4rem;}
+        .nav-btn.primary:hover{background:var(--gold2);color:#1a1208;}
+
+        .page-wrap{max-width:1100px;margin:0 auto;padding:2.5rem;}
+        .page-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.75rem;}
+        .page-title{font-family:var(--font-display);font-size:2.288rem;font-weight:700;color:var(--gold2);}
+        .page-sub{color:var(--text2);font-size:1.037rem;}
+
+        .flash{padding:.85rem 1.1rem;border-radius:10px;font-size:1.025rem;margin-bottom:1.25rem;border:1px solid;}
+        .flash-ok{background:#4caf8215;color:var(--green);border-color:#4caf8230;}
+        .flash-err{background:#e0555515;color:var(--danger);border-color:#e0555530;}
+
+        .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.75rem;}
+        .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;}
+        .stat .l{font-size:0.82rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.35rem;}
+        .stat .v{font-size:1.56rem;font-weight:600;color:var(--gold2);font-family:'DM Mono',monospace;}
+
+        .empty{background:var(--surface);border:1px dashed var(--border2);border-radius:14px;text-align:center;padding:3.5rem 2rem;}
+        .empty .icon{font-size:3.12rem;opacity:.5;margin-bottom:.8rem;}
+        .empty h3{font-family:var(--font-display);font-size:1.664rem;color:var(--text2);margin-bottom:.4rem;}
+        .empty p{color:var(--muted);font-size:1.074rem;margin-bottom:1.4rem;}
+
+        .complaint-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.4rem;margin-bottom:1rem;}
+        .complaint-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem;}
+        .complaint-title{font-weight:600;color:var(--text);font-size:1.102rem;margin-bottom:.3rem;}
+        .complaint-meta{font-size:0.878rem;color:var(--muted);font-family:'DM Mono',monospace;}
+        .complaint-desc{color:var(--text2);font-size:1.074rem;line-height:1.6;margin-bottom:.75rem;}
+        .status-chip{padding:.3rem .75rem;border-radius:20px;font-size:0.854rem;font-weight:600;letter-spacing:.05em;border:1px solid;}
+        .s-PENDING  {background:#e8a84c15;color:var(--amber);border-color:#e8a84c40;}
+        .s-IN_REVIEW{background:#4a8fcc15;color:var(--blue);border-color:#4a8fcc40;}
+        .s-RESOLVED {background:#4caf8215;color:var(--green);border-color:#4caf8240;}
+        .s-REJECTED {background:#e0555515;color:var(--danger);border-color:#e0555540;}
+
+        .admin-reply{margin-top:.75rem;padding:.8rem 1rem;border-left:3px solid var(--gold2);background:var(--surface2);border-radius:6px;font-size:1rem;color:var(--text2);line-height:1.55;}
+        .admin-reply .lbl{font-size:0.82rem;color:var(--gold2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;}
+
+        .actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;}
+        .btn-outline{padding:.4rem .9rem;border:1px solid var(--border2);color:var(--text2);border-radius:7px;font-size:0.915rem;text-decoration:none;}
+        .btn-outline:hover{color:var(--gold2);border-color:var(--gold-dim);}
+    </style>
+</head>
+<body>
+<nav th:replace="~{customer/fragments/customer-nav :: customerNav}"></nav>
+
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-title">Quality Complaints</div>
+            <div class="page-sub">Raise an issue about a product's quality, authenticity, or packaging — our team reviews every report.</div>
+        </div>
+        <a th:href="@{/customer/complaints/new}" class="nav-btn primary">➕ Raise new complaint</a>
+    </div>
+
+    <div th:if="${success}" class="flash flash-ok" th:text="${success}">Saved.</div>
+    <div th:if="${error}" class="flash flash-err" th:text="${error}">Error.</div>
+
+    <div class="stats">
+        <div class="stat"><div class="l">Total</div><div class="v" th:text="${complaints.size()}">0</div></div>
+        <div class="stat"><div class="l">Pending</div><div class="v" th:text="${pendingCount}">0</div></div>
+        <div class="stat"><div class="l">Resolved</div><div class="v" th:text="${resolvedCount}">0</div></div>
+    </div>
+
+    <div th:if="${complaints.isEmpty()}" class="empty">
+        <div class="icon">🛡️</div>
+        <h3>No complaints — all good!</h3>
+        <p>If you ever receive a product with quality issues, you can raise a complaint here and we'll investigate within 2 business days.</p>
+        <a th:href="@{/customer/complaints/new}" class="nav-btn primary">Raise your first complaint</a>
+    </div>
+
+    <div th:each="c : ${complaints}" class="complaint-card">
+        <div class="complaint-top">
+            <div>
+                <div class="complaint-title">
+                    <span th:text="${c.typeLabel}">Poor quality</span>
+                    <span style="color:var(--muted); font-weight:400;"
+                          th:if="${c.productNameSnapshot != null and !c.productNameSnapshot.isEmpty()}">
+                        · <span th:text="${c.productNameSnapshot}">Spice</span>
+                    </span>
+                </div>
+                <div class="complaint-meta">
+                    #<span th:text="${c.id}">1</span>
+                    · <span th:text="${#temporals.format(c.createdAt,'dd MMM yyyy, HH:mm')}">01 Jan 2026</span>
+                    <span th:if="${c.batchCodeSnapshot != null}">
+                        · Batch <span th:text="${c.batchCodeSnapshot}">BATCH-xxx</span>
+                    </span>
+                    <span th:if="${c.relatedOrder != null}">
+                        · Order #<span th:text="${c.relatedOrder.id}">1</span>
+                    </span>
+                </div>
+            </div>
+            <span class="status-chip" th:classappend="'s-' + ${c.status}" th:text="${c.status}">PENDING</span>
+        </div>
+
+        <div class="complaint-desc" th:text="${c.description}">Description of the issue…</div>
+
+        <div th:if="${c.imagePath != null and !c.imagePath.isEmpty()}"
+             style="margin-bottom:.6rem;">
+            <a th:href="${c.imagePath}" target="_blank"
+               style="color:var(--gold2); font-size:0.952rem;">📎 View attached image</a>
+        </div>
+
+        <div class="admin-reply" th:if="${c.adminResponse != null and !c.adminResponse.isEmpty()}">
+            <div class="lbl">Aura Ceylon Response</div>
+            <div th:text="${c.adminResponse}">Thank you for reporting this…</div>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{'/customer/complaints/' + ${c.id}}" class="btn-outline">View details →</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
